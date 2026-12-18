@@ -1,100 +1,31 @@
 <template>
-    <form @submit.prevent="update">
-      <div class="grid grid-cols-6 gap-4">
-        <div class="col-span-2">
-          <label class="label">Beds</label>
-          <input v-model.number="form.beds" type="text"  class="input" />
-          <div v-if="form.errors.beds" class="input-error">
-            {{ form.errors.beds }}
-          </div>
-        </div>
-  
-        <div class="col-span-2">
-          <label class="label">Baths</label>
-          <input v-model.number="form.baths" type="text"  class="input" />
-          <div v-if="form.errors.baths" class="input-error">
-            {{ form.errors.baths }}
-          </div>
-        </div>
-  
-        <div class="col-span-2">
-          <label class="label">Area</label>
-          <input v-model.number="form.area" type="text"  class="input" />
-          <div v-if="form.errors.area" class="input-error">
-            {{ form.errors.area }}
-          </div>
-        </div>
-  
-        <div class="col-span-4">
-          <label class="label">City</label>
-          <input v-model="form.city" type="text"  class="input" />
-          <div v-if="form.errors.city" class="input-error">
-            {{ form.errors.city }}
-          </div>
-        </div>
-  
-        <div class="col-span-2">
-          <label class="label">Post Code</label>
-          <input v-model="form.code" type="text"  class="input" />
-          <div v-if="form.errors.code" class="input-error">
-            {{ form.errors.code }}
-          </div>
-        </div>
-  
-        <div class="col-span-4">
-          <label class="label">Street</label>
-          <input v-model="form.street" type="text"  class="input" />
-          <div v-if="form.errors.street" class="input-error">
-            {{ form.errors.street }}
-          </div>
-        </div>
-  
-        <div class="col-span-2">
-          <label class="label">Street Nr</label>
-          <input v-model.number="form.street_nr" type="text"  class="input" />
-          <div v-if="form.errors.street_nr" class="input-error">
-            {{ form.errors.street_nr }}
-          </div>
-        </div>
-  
-        <div class="col-span-6">
-          <label class="label">Price</label>
-          <input v-model.number="form.price" type="text"  class="input" />
-          <div v-if="form.errors.price" class="input-error">
-            {{ form.errors.price }}
-          </div>
-        </div>
-  
-        <div class="col-span-6">
-          <button type="submit"  class="btn-primary">Update</button>
-        </div>
-      </div>
-    </form>
-  </template>
-  
-  <script setup>
-  import { useForm } from '@inertiajs/vue3'
+    <Head title="Edit listing" />
+    <h1 class="mb-4 text-2xl font-bold">Edit listing</h1>
+    <ListingForm :form="form" submit-label="Save changes" @submit="update" />
+</template>
+
+<script setup>
+  import { Head, useForm } from '@inertiajs/vue3'
+  import ListingForm from '@/Components/ListingForm.vue'
+
   const props = defineProps({
     listing: Object
   });
   const form = useForm({
+    listing_type: props.listing.listing_type,
+    property_type: props.listing.property_type,
+    title: props.listing.title ?? '',
+    description: props.listing.description ?? '',
     beds: props.listing.beds,
     baths: props.listing.baths,
     area: props.listing.area,
-    city: props.listing.city,
+    street_nr: props.listing.street_nr,
     street: props.listing.street,
     code: props.listing.code,
-    street_nr: props.listing.street_nr,
+    city: props.listing.city,
+    // Older listings may not have a state yet.
+    state: props.listing.state ?? '',
     price: props.listing.price,
   })
   const update = () => form.put(route('listing.update', props.listing.id))
-  </script>
-  
-  <style scoped>
-  label {
-    margin-right: 2em;
-  }
-  div {
-    padding: 2px
-  }
-  </style>
+</script>

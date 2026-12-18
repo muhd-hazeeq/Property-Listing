@@ -2,15 +2,72 @@
 
 namespace Database\Factories;
 
+use App\Enums\ListingType;
+use App\Enums\MalaysianState;
+use App\Enums\PropertyType;
 use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
+ * Realistic Malaysian demo listings: real towns with matching postcodes and
+ * states, local property types, sizes in sq ft and plausible prices.
+ *
  * @extends Factory<Listing>
  */
 class ListingFactory extends Factory
 {
+    /**
+     * [town, postcode, state, price per sq ft (RM) for sale].
+     * Kept together so a listing never gets a postcode from another town.
+     */
+    private const LOCATIONS = [
+        ['Mont Kiara', '50480', MalaysianState::KualaLumpur, 800],
+        ['Bangsar', '59100', MalaysianState::KualaLumpur, 850],
+        ['Cheras', '56000', MalaysianState::KualaLumpur, 480],
+        ['Setapak', '53300', MalaysianState::KualaLumpur, 450],
+        ['Bukit Jalil', '57000', MalaysianState::KualaLumpur, 600],
+        ['Petaling Jaya', '46150', MalaysianState::Selangor, 600],
+        ['Subang Jaya', '47500', MalaysianState::Selangor, 550],
+        ['Shah Alam', '40150', MalaysianState::Selangor, 420],
+        ['Puchong', '47100', MalaysianState::Selangor, 450],
+        ['Cyberjaya', '63000', MalaysianState::Selangor, 400],
+        ['Kajang', '43000', MalaysianState::Selangor, 380],
+        ['Putrajaya', '62250', MalaysianState::Putrajaya, 450],
+        ['George Town', '10200', MalaysianState::Penang, 650],
+        ['Bayan Lepas', '11900', MalaysianState::Penang, 500],
+        ['Johor Bahru', '80100', MalaysianState::Johor, 400],
+        ['Iskandar Puteri', '79100', MalaysianState::Johor, 420],
+        ['Ipoh', '30450', MalaysianState::Perak, 300],
+        ['Melaka', '75000', MalaysianState::Melaka, 330],
+        ['Seremban', '70200', MalaysianState::NegeriSembilan, 320],
+        ['Kuantan', '25200', MalaysianState::Pahang, 300],
+        ['Kota Kinabalu', '88000', MalaysianState::Sabah, 450],
+        ['Kuching', '93350', MalaysianState::Sarawak, 400],
+        ['Alor Setar', '05100', MalaysianState::Kedah, 260],
+    ];
+
+    /**
+     * [min beds, max beds, min sq ft, max sq ft] for each property type.
+     */
+    private const SIZES = [
+        'condominium' => [1, 4, 650, 1800],
+        'serviced_residence' => [1, 3, 450, 1300],
+        'apartment' => [2, 3, 700, 1100],
+        'flat' => [2, 3, 550, 800],
+        'terrace' => [3, 5, 1200, 2400],
+        'townhouse' => [3, 4, 1100, 1800],
+        'cluster' => [4, 5, 1800, 2800],
+        'semi_detached' => [4, 6, 2500, 4000],
+        'bungalow' => [5, 7, 3500, 8000],
+    ];
+
+    private const STREETS = [
+        'Jalan Kiara', 'Jalan Telawi', 'Jalan Bukit', 'Jalan Mawar', 'Jalan Melur', 'Jalan Cempaka',
+        'Jalan Kenanga', 'Jalan Seri Utama', 'Jalan Damai', 'Jalan Harmoni', 'Jalan Setia', 'Jalan Indah',
+        'Jalan Bunga Raya', 'Jalan Tasik', 'Jalan Delima', 'Jalan Permata', 'Persiaran Wawasan', 'Lorong Mutiara',
+    ];
+
     /**
      * Define the model's default state.
      *
@@ -18,18 +75,87 @@ class ListingFactory extends Factory
      */
     public function definition(): array
     {
+        $type = fake()->randomElement(PropertyType::cases());
+        $listingType = fake()->boolean(70) ? ListingType::Sale : ListingType::Rent;
+        [$town, $postcode, $state, $pricePerSqft] = fake()->randomElement(self::LOCATIONS);
+        [$minBeds, $maxBeds, $minArea, $maxArea] = self::SIZES[$type->value];
+
+        $beds = fake()->numberBetween($minBeds, $maxBeds);
+        $area = fake()->numberBetween($minArea / 10, $maxArea / 10) * 10;
+
+        // Sale: price per sq ft ±25%, rounded to RM 1,000. Rent: roughly
+        // 0.35% of the sale value per month, rounded to RM 50.
+        $value = $area * $pricePerSqft * fake()->randomFloat(2, 0.75, 1.25);
+        $price = $listingType === ListingType::Sale
+            ? (int) round($value, -3)
+            : (int) max(100, round($value * 0.0035 / 50) * 50);
+
         return [
             // Creates an owner automatically unless one is given, e.g.
             // Listing::factory()->for($user, 'owner')->create().
             'user_id' => User::factory(),
-            'beds' => fake()->numberBetween(1, 7),
-            'baths' => fake()->numberBetween(1, 7),
-            'area' => fake()->numberBetween(30, 400),
-            'city' => fake()->city(),
-            'code' => fake()->postcode(),
-            'street' => fake()->streetName(),
-            'street_nr' => fake()->numberBetween(10, 30),
-            'price' => fake()->numberBetween(50000, 2000000),
+            'listing_type' => $listingType,
+            'property_type' => $type,
+            'title' => $this->title($type, $beds, $town),
+            'description' => $this->description($type, $listingType, $town),
+            'beds' => $beds,
+            'baths' => max(1, $beds - fake()->numberBetween(0, 1)),
+            'area' => $area,
+            // High-rise units are block-floor-unit (B-12-3); houses are a number.
+            'street_nr' => $type->isLanded()
+                ? fake()->numberBetween(1, 120).fake()->optional(0.15, '')->randomElement(['A', 'B'])
+                : fake()->randomElement(['A', 'B', 'C']).'-'.fake()->numberBetween(1, 38).'-'.fake()->numberBetween(1, 12),
+            'street' => fake()->randomElement(self::STREETS).' '.fake()->numberBetween(1, 12),
+            'code' => $postcode,
+            'city' => $town,
+            'state' => $state,
+            'price' => $price,
         ];
+    }
+
+    public function forSale(): static
+    {
+        return $this->state(fn () => ['listing_type' => ListingType::Sale]);
+    }
+
+    public function forRent(): static
+    {
+        return $this->state(fn () => ['listing_type' => ListingType::Rent]);
+    }
+
+    private function title(PropertyType $type, int $beds, string $town): string
+    {
+        $adjective = fake()->randomElement([
+            'Spacious', 'Renovated', 'Well-kept', 'Bright', 'Move-in ready', 'Cosy', 'Freshly painted',
+            ...($type->isLanded() ? ['Corner-lot', 'End-lot'] : ['High-floor', 'Pool-view']),
+        ]);
+
+        return fake()->randomElement([
+            "{$adjective} {$beds}-bedroom {$type->label()} in {$town}",
+            "{$type->label()} in {$town}, {$beds} bedrooms",
+            "{$adjective} {$type->label()} near amenities, {$town}",
+        ]);
+    }
+
+    private function description(PropertyType $type, ListingType $listingType, string $town): string
+    {
+        $sentences = [
+            "A well-maintained {$type->label()} in a popular part of {$town}.",
+            fake()->randomElement([
+                'Walking distance to the LRT station.',
+                'A short drive to the MRT station and major highways.',
+                'Close to schools, shopping malls and the highway.',
+                'Near hypermarkets, clinics and a morning market.',
+            ]),
+            $type->isLanded()
+                ? fake()->randomElement(['Gated and guarded with 24-hour security.', 'Quiet neighbourhood with a playground nearby.', 'Extended kitchen and car porch for two cars.'])
+                : fake()->randomElement(['Facilities include a swimming pool, gym and covered parking.', 'Unblocked city view from a high floor.', 'Comes with two car park bays.']),
+            fake()->randomElement(['Fully furnished.', 'Partially furnished with kitchen cabinets and air-conditioners.', 'Unfurnished, ready for your own design.']),
+            $listingType === ListingType::Sale
+                ? fake()->randomElement(['Freehold.', 'Leasehold (99 years).', 'Freehold, Malay reserve land.', 'Freehold, non-bumi lot.'])
+                : fake()->randomElement(['Minimum one-year tenancy, 2+1 months deposit.', 'Available immediately, 2+1 months deposit.', 'Suitable for a small family or working professionals.']),
+        ];
+
+        return implode(' ', $sentences);
     }
 }

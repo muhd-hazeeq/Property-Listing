@@ -1,16 +1,29 @@
-# LaraZillow: Property Listing App
+# ProperLy
+
+**Manage your property, properly.**
 
 [![CI](https://github.com/muhd-hazeeq/Property-Listing/actions/workflows/ci.yml/badge.svg)](https://github.com/muhd-hazeeq/Property-Listing/actions/workflows/ci.yml)
 
-A full-stack property listing web app built with **Laravel 13**, **Inertia.js** and **Vue 3**.
-Visitors can browse and search property listings; registered users can publish their own
-listings with photos, manage them from a personal dashboard, and restore anything they delete.
+ProperLy is a property listing web app for the Malaysian market, built with **Laravel 13**,
+**Inertia.js** and **Vue 3**. Visitors browse homes for sale and for rent across Malaysia;
+owners list their properties with photos, manage them from a personal dashboard, and can
+restore anything they delete.
 
 ## Features
 
-- **Browse and search:** filter listings by city, price range, minimum beds and baths, and
-  floor area. Filters live in the URL, so a search can be bookmarked or shared, and results
-  are paginated.
+- **Buy or rent:** every listing is for sale or for rent, with rent shown as a monthly amount
+  and its own price limits.
+- **Malaysian property data:**
+  - property types as listed locally (condominium, serviced residence, terrace, Semi-D,
+    bungalow and more);
+  - built-up area in sq ft, with price per sq ft on sale listings;
+  - addresses in Malaysian order (unit, street, postcode, town, state), with units like `B-12-3`;
+  - validated 5-digit postcodes and all 13 states and 3 federal territories;
+  - prices in RM.
+- **Browse and search:** filter by sale or rent, state, town, property type, price range,
+  minimum bedrooms and bathrooms, and built-up area. Filters live in the URL, so a search can
+  be bookmarked or shared, and results are paginated.
+- **Listings with a title and description,** shown on cards and on the listing page.
 - **Accounts:** registration, login, password reset, email verification and profile
   management (Laravel Breeze).
 - **Ownership and authorization:** every listing belongs to the user who created it. Only the
@@ -18,8 +31,8 @@ listings with photos, manage them from a personal dashboard, and restore anythin
   Policy, not just hidden in the UI.
 - **Photo uploads:** multiple images per listing, validated for type (JPG, PNG, WebP) and size
   (5 MB), stored with Laravel's filesystem and removed from disk when deleted.
-- **My listings dashboard:** the owner's own listings with totals (count, total asking price,
-  listings without photos) and quick actions.
+- **My listings dashboard:** the owner's listings with totals (count, total sale value,
+  total monthly rent, listings without photos) and quick actions.
 - **Soft deletes:** deleted listings can be restored from a "Deleted" tab, or removed
   permanently (photos included) after confirmation.
 - **Friendly feedback:** clear validation messages, dismissible success and error messages,
@@ -75,6 +88,10 @@ Some decisions worth pointing out:
 - **Files follow their records.** Eloquent model events delete image files when an image,
   a listing (permanently) or a whole account is deleted. Database cascades alone would leave
   orphaned files.
+- **Fixed choices as PHP enums.** Sale/rent, property types and states are backed enums
+  (`app/Enums`). The database stores their values, the model casts them back to enums,
+  `Rule::enum()` validates them, and Inertia shares their labels with Vue, so the form
+  options, filters and badges all come from one place.
 - **Search as a query scope.** `Listing::filter()` builds the search query; invalid
   query-string values are ignored rather than causing errors, and `whereLike()` keeps the
   city search case-insensitive on every database.
@@ -136,13 +153,15 @@ the same.
 
 ### Demo accounts
 
-`php artisan migrate --seed` creates two users with 10 listings each, so you can see that
+`php artisan migrate --seed` creates three users with Malaysian demo listings (real towns with
+matching postcodes and states, realistic sizes and prices), so you can see that
 each user can only change their own listings:
 
 | Email | Password |
 | --- | --- |
 | `demo@example.com` | `password` |
 | `other@example.com` | `password` |
+| `agent@example.com` | `password` |
 
 These are for local development only. To start over with fresh demo data, run
 `php artisan migrate:fresh --seed`.

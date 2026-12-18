@@ -6,14 +6,18 @@
         <Link :href="route('listing.create')" class="btn-primary">+ New Listing</Link>
     </div>
 
-    <div class="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="mb-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Box>
             <template #header>Listings</template>
             <div class="text-2xl font-bold">{{ stats.listings }}</div>
         </Box>
         <Box>
-            <template #header>Total asking price</template>
-            <Price :price="stats.total_value" class="text-2xl font-bold" />
+            <template #header>For sale, total</template>
+            <Price :price="stats.sale_value" class="text-2xl font-bold" />
+        </Box>
+        <Box>
+            <template #header>For rent, per month</template>
+            <Price :price="stats.monthly_rent" class="text-2xl font-bold" />
         </Box>
         <Box>
             <template #header>Without photos</template>
@@ -27,14 +31,14 @@
         <Link
             :href="route('dashboard')"
             class="pb-2 -mb-px border-b-2"
-            :class="!showDeleted ? 'border-indigo-600 text-indigo-600 dark:text-indigo-300' : 'border-transparent text-gray-500'"
+            :class="!showDeleted ? 'border-brand-600 text-brand-600 dark:text-brand-300' : 'border-transparent text-gray-500'"
         >
             Active ({{ stats.listings }})
         </Link>
         <Link
             :href="route('dashboard', { deleted: 1 })"
             class="pb-2 -mb-px border-b-2"
-            :class="showDeleted ? 'border-indigo-600 text-indigo-600 dark:text-indigo-300' : 'border-transparent text-gray-500'"
+            :class="showDeleted ? 'border-brand-600 text-brand-600 dark:text-brand-300' : 'border-transparent text-gray-500'"
         >
             Deleted ({{ stats.deleted }})
         </Link>
@@ -63,9 +67,11 @@
                 </component>
 
                 <div class="flex-1">
-                    <Price :price="listing.price" class="text-xl font-bold" />
-                    <ListingUtil :listing="listing" />
-                    <ListingAddress :listing="listing" class="text-gray-500" />
+                    <ListingBadges :listing="listing" class="mb-1" />
+                    <div class="font-medium">{{ listing.title }}</div>
+                    <Price :price="listing.price" :per-month="listing.listing_type === 'rent'" class="text-xl font-bold" />
+                    <ListingUtil :listing="listing" class="text-sm" />
+                    <ListingAddress :listing="listing" short class="text-sm text-gray-500" />
                     <div class="text-xs text-gray-400">
                         <template v-if="showDeleted">Deleted {{ formatDate(listing.deleted_at) }}</template>
                         <template v-else>Listed {{ formatDate(listing.created_at) }}</template>
@@ -102,7 +108,7 @@
     </Box>
     <Box v-else class="text-center text-gray-500">
         You haven't listed any properties yet.
-        <Link :href="route('listing.create')" class="text-indigo-600 dark:text-indigo-300">Create your first listing</Link>.
+        <Link :href="route('listing.create')" class="text-brand-600 dark:text-brand-300">Create your first listing</Link>.
     </Box>
 
     <Pagination :links="listings.links" class="mt-6" />
@@ -111,6 +117,7 @@
 <script setup>
     import { Head, Link, router } from '@inertiajs/vue3'
     import ListingAddress from '@/Components/ListingAddress.vue'
+    import ListingBadges from '@/Components/ListingBadges.vue'
     import ListingUtil from '@/Components/ListingUtil.vue'
     import Price from '@/Components/Price.vue'
     import Box from '@/Components/UI/Box.vue'

@@ -2,14 +2,15 @@
     <header class="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 w-full">
         <div class="container mx-auto">
             <nav class="p-4 flex items-center justify-between">
-                <div class="text-lg font-medium">
-                    <Link :href="route('listing.index')">Listings</Link>
-                </div>
-                <div class="text-xl text-indigo-600 dark:text-indigo-300 font-bold text-center">
-                    <Link :href="route('listing.index')">LaraZillow</Link>
+                <div class="flex items-center gap-6">
+                    <Link :href="route('listing.index')" class="text-xl" aria-label="ProperLy home">
+                        <AppLogo />
+                    </Link>
+                    <Link :href="route('listing.index', { type: 'sale' })" class="hidden sm:inline text-sm font-medium">Buy</Link>
+                    <Link :href="route('listing.index', { type: 'rent' })" class="hidden sm:inline text-sm font-medium">Rent</Link>
                 </div>
                 <div v-if="user" class="flex items-center gap-4">
-                    <Link :href="route('dashboard')" class="text-sm font-medium" :class="{ 'text-indigo-600 dark:text-indigo-300': route().current('dashboard') }">My listings</Link>
+                    <Link :href="route('dashboard')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300': route().current('dashboard') }">My listings</Link>
                     <Link :href="route('profile.edit')" class="text-sm text-gray-500 dark:text-gray-400" title="Profile">{{ user.name }}</Link>
                     <Link :href="route('listing.create')" class="btn-primary">+ New Listing</Link>
                     <Link :href="route('logout')" method="post" as="button" class="text-sm text-gray-500 dark:text-gray-400">Log out</Link>
@@ -25,11 +26,16 @@
         <FlashMessages />
         <slot>Default</slot>
     </main>
+    <footer class="container mx-auto px-4 py-8 text-center text-sm text-gray-400">
+        <AppLogo class="text-base" />
+        <p class="mt-1">Manage your property, properly. &middot; Malaysia</p>
+    </footer>
 </template>
 
 <script setup>
     import { Link, usePage } from '@inertiajs/vue3'
     import { computed } from 'vue'
+    import AppLogo from '@/Components/AppLogo.vue'
     import FlashMessages from '@/Components/UI/FlashMessages.vue'
     const page = usePage()
     const user = computed(() => page.props.auth.user)

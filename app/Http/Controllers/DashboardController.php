@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ListingType;
 use Illuminate\Http\Request;
 
 /**
@@ -29,7 +30,10 @@ class DashboardController extends Controller
             'stats' => [
                 'listings' => (clone $listings)->count(),
                 'without_images' => (clone $listings)->doesntHave('images')->count(),
-                'total_value' => (int) (clone $listings)->sum('price'),
+                // Sale prices and monthly rents are kept apart: adding them
+                // together would give a meaningless number.
+                'sale_value' => (int) (clone $listings)->where('listing_type', ListingType::Sale)->sum('price'),
+                'monthly_rent' => (int) (clone $listings)->where('listing_type', ListingType::Rent)->sum('price'),
                 'deleted' => (clone $listings)->onlyTrashed()->count(),
             ],
             'listings' => $query

@@ -3,7 +3,7 @@
 
     <GuestLayout>
         <div class="py-4 text-center">
-            <div class="text-5xl font-bold text-indigo-600 dark:text-indigo-300">{{ status }}</div>
+            <div class="text-5xl font-bold text-brand-600 dark:text-brand-300">{{ status }}</div>
             <h1 class="mt-2 text-xl font-semibold text-gray-800 dark:text-gray-200">{{ title }}</h1>
             <p class="mt-2 text-gray-500 dark:text-gray-400">{{ description }}</p>
             <a href="/listing" class="btn-primary mt-6 inline-block">Back to listings</a>

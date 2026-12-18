@@ -118,4 +118,31 @@ class ListingFilterTest extends TestCase
                     && str_contains($url, 'page=2'))
             );
     }
+
+    public function test_it_filters_by_sale_or_rent(): void
+    {
+        Listing::factory()->forSale()->create(['city' => 'Ipoh']);
+        Listing::factory()->forRent()->create(['city' => 'Kuching']);
+
+        $this->assertSame(['Ipoh'], $this->citiesFor(['type' => 'sale']));
+        $this->assertSame(['Kuching'], $this->citiesFor(['type' => 'rent']));
+    }
+
+    public function test_it_filters_by_property_type_and_state(): void
+    {
+        Listing::factory()->create(['city' => 'Mont Kiara', 'property_type' => 'condominium', 'state' => 'kuala_lumpur']);
+        Listing::factory()->create(['city' => 'Shah Alam', 'property_type' => 'terrace', 'state' => 'selangor']);
+        Listing::factory()->create(['city' => 'Petaling Jaya', 'property_type' => 'condominium', 'state' => 'selangor']);
+
+        $this->assertSame(['Mont Kiara', 'Petaling Jaya'], $this->citiesFor(['property_type' => 'condominium']));
+        $this->assertSame(['Petaling Jaya', 'Shah Alam'], $this->citiesFor(['state' => 'selangor']));
+        $this->assertSame(['Petaling Jaya'], $this->citiesFor(['state' => 'selangor', 'property_type' => 'condominium']));
+    }
+
+    public function test_unknown_type_and_state_values_are_ignored(): void
+    {
+        Listing::factory()->create(['city' => 'Ipoh']);
+
+        $this->assertSame(['Ipoh'], $this->citiesFor(['type' => 'auction', 'state' => 'mars', 'property_type' => ['x']]));
+    }
 }

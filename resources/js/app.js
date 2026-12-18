@@ -33,6 +33,6 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#4F46E5',
+        color: '#0D9488', // brand-600 (teal)
     },
 });

@@ -5,7 +5,7 @@
                 v-if="link.url"
                 :href="link.url"
                 class="px-3 py-1 rounded-md border border-gray-200 dark:border-gray-700"
-                :class="{ 'bg-indigo-600 text-white border-indigo-600': link.active }"
+                :class="{ 'bg-brand-600 text-white border-brand-600': link.active }"
                 :aria-current="link.active ? 'page' : undefined"
             >
                 <!-- Laravel's labels contain HTML entities like &laquo; -->

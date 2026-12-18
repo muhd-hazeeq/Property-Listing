@@ -15,6 +15,7 @@ class ListingController extends Controller
     public function index(Request $request)
     {
         $filters = $request->only([
+            'type', 'property_type', 'state',
             'price_from', 'price_to', 'beds', 'baths', 'area_from', 'area_to', 'city',
         ]);
 

@@ -2,9 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ListingType;
+use App\Enums\MalaysianState;
+use App\Enums\PropertyType;
 use App\Models\Listing;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Validation for creating and updating a listing.
@@ -25,36 +29,65 @@ class ListingRequest extends FormRequest
     }
 
     /**
+     * Price limits depend on whether the listing is for sale or for rent
+     * (rent is a monthly amount).
+     */
+    private const PRICE_LIMITS = [
+        'sale' => [10_000, 50_000_000],
+        'rent' => [100, 100_000],
+    ];
+
+    private function isRent(): bool
+    {
+        return $this->input('listing_type') === ListingType::Rent->value;
+    }
+
+    /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
+        [$minPrice, $maxPrice] = self::PRICE_LIMITS[$this->isRent() ? 'rent' : 'sale'];
+
         return [
+            // Rule::enum() only accepts the enum's values ('sale', 'rent').
+            'listing_type' => ['required', Rule::enum(ListingType::class)],
+            'property_type' => ['required', Rule::enum(PropertyType::class)],
+            'title' => ['required', 'string', 'min:10', 'max:120'],
+            'description' => ['nullable', 'string', 'max:5000'],
             'beds' => ['required', 'integer', 'min:0', 'max:20'],
             'baths' => ['required', 'integer', 'min:0', 'max:20'],
-            'area' => ['required', 'integer', 'min:15', 'max:1500'],
-            'city' => ['required', 'string', 'max:100'],
-            'code' => ['required', 'string', 'max:20'],
+            // Square feet, as Malaysian listings use.
+            'area' => ['required', 'integer', 'min:100', 'max:50000'],
+            // Text, not a number: Malaysian units look like "12A" or "B-12-3".
+            'street_nr' => ['required', 'string', 'max:20'],
             'street' => ['required', 'string', 'max:150'],
-            'street_nr' => ['required', 'integer', 'min:1', 'max:1000'],
-            'price' => ['required', 'integer', 'min:1', 'max:20000000'],
+            // Malaysian postcodes are exactly 5 digits, e.g. 50450.
+            'code' => ['required', 'regex:/^\d{5}$/'],
+            'city' => ['required', 'string', 'max:100'],
+            'state' => ['required', Rule::enum(MalaysianState::class)],
+            'price' => ['required', 'integer', "min:{$minPrice}", "max:{$maxPrice}"],
         ];
     }
 
     /**
      * Human-friendly names used in place of the field names, so messages
-     * say "The post code field is required." instead of "The code field...".
+     * say "The postcode field is required." instead of "The code field...".
      *
      * @return array<string, string>
      */
     public function attributes(): array
     {
         return [
-            'beds' => 'number of beds',
-            'baths' => 'number of baths',
-            'area' => 'area',
-            'code' => 'post code',
-            'street_nr' => 'street number',
+            'listing_type' => 'listing type',
+            'property_type' => 'property type',
+            'beds' => 'number of bedrooms',
+            'baths' => 'number of bathrooms',
+            'area' => 'built-up area',
+            'street_nr' => 'unit / house number',
+            'code' => 'postcode',
+            'city' => 'town / city',
+            'price' => $this->isRent() ? 'monthly rent' : 'price',
         ];
     }
 
@@ -63,11 +96,17 @@ class ListingRequest extends FormRequest
      */
     public function messages(): array
     {
+        [$minPrice, $maxPrice] = self::PRICE_LIMITS[$this->isRent() ? 'rent' : 'sale'];
+
         return [
-            'area.min' => 'The area must be at least :min m².',
-            'area.max' => 'The area can be at most :max m².',
-            'price.min' => 'The price must be at least RM :min.',
-            'price.max' => 'The price can be at most RM 20,000,000.',
+            'area.min' => 'The built-up area must be at least :min sq ft.',
+            'area.max' => 'The built-up area can be at most :max sq ft.',
+            'code.regex' => 'The postcode must be 5 digits, e.g. 50450.',
+            'price.min' => 'The :attribute must be at least RM '.number_format($minPrice).'.',
+            'price.max' => 'The :attribute can be at most RM '.number_format($maxPrice).'.',
+            'listing_type.enum' => 'Choose whether the property is for sale or for rent.',
+            'property_type.enum' => 'Choose a property type from the list.',
+            'state.enum' => 'Choose a state from the list.',
             '*.integer' => 'The :attribute must be a whole number.',
         ];
     }

@@ -36,17 +36,20 @@ class DashboardTest extends TestCase
     public function test_it_shows_totals_for_the_users_listings(): void
     {
         $user = User::factory()->create();
-        $withImage = Listing::factory()->for($user, 'owner')->create(['price' => 300000]);
+        $withImage = Listing::factory()->forSale()->for($user, 'owner')->create(['price' => 300000]);
         $withImage->images()->create(['path' => 'listings/x/photo.jpg']);
-        Listing::factory()->for($user, 'owner')->create(['price' => 200000]);
-        Listing::factory()->create(['price' => 9000000]);
+        Listing::factory()->forSale()->for($user, 'owner')->create(['price' => 200000]);
+        Listing::factory()->forRent()->for($user, 'owner')->create(['price' => 2500]);
+        Listing::factory()->forSale()->create(['price' => 9000000]);
 
         $this->actingAs($user)
             ->get(route('dashboard'))
             ->assertInertia(fn (Assert $page) => $page
-                ->where('stats.listings', 2)
-                ->where('stats.total_value', 500000)
-                ->where('stats.without_images', 1)
+                ->where('stats.listings', 3)
+                // Sale prices and monthly rents are totalled separately.
+                ->where('stats.sale_value', 500000)
+                ->where('stats.monthly_rent', 2500)
+                ->where('stats.without_images', 2)
             );
     }
 
@@ -71,7 +74,8 @@ class DashboardTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page
                 ->has('listings.data', 0)
                 ->where('stats.listings', 0)
-                ->where('stats.total_value', 0)
+                ->where('stats.sale_value', 0)
+                ->where('stats.monthly_rent', 0)
             );
     }
 }

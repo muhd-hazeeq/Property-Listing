@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\ListingType;
+use App\Enums\MalaysianState;
+use App\Enums\PropertyType;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +44,14 @@ class HandleInertiaRequests extends Middleware
             'flash' => [
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
+            ],
+            // The choices for listing fields, with their display labels, for
+            // forms, filters and badges. The PHP enums are the single source:
+            // add a property type there and every page picks it up.
+            'listingOptions' => fn () => [
+                'types' => ListingType::options(),
+                'propertyTypes' => PropertyType::options(),
+                'states' => MalaysianState::options(),
             ],
         ];
     }

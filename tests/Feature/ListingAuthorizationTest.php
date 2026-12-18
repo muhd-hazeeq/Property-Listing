@@ -15,13 +15,17 @@ class ListingAuthorizationTest extends TestCase
     private function validData(array $overrides = []): array
     {
         return [
+            'listing_type' => 'sale',
+            'property_type' => 'terrace',
+            'title' => 'Renovated terrace house in Skudai',
             'beds' => 3,
             'baths' => 2,
-            'area' => 120,
-            'city' => 'Johor Bahru',
-            'code' => '81300',
+            'area' => 1400,
+            'street_nr' => '12',
             'street' => 'Jalan Test',
-            'street_nr' => 12,
+            'code' => '81300',
+            'city' => 'Skudai',
+            'state' => 'johor',
             'price' => 450000,
             ...$overrides,
         ];
@@ -58,7 +62,7 @@ class ListingAuthorizationTest extends TestCase
             ->post(route('listing.store'), $this->validData(['user_id' => $someoneElse->id]))
             ->assertRedirect(route('listing.index'));
 
-        $this->assertDatabaseHas('listings', ['city' => 'Johor Bahru', 'user_id' => $user->id]);
+        $this->assertDatabaseHas('listings', ['city' => 'Skudai', 'user_id' => $user->id]);
     }
 
     public function test_the_owner_can_update_and_delete_their_listing(): void

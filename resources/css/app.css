@@ -16,6 +16,6 @@
   }
 
   .btn-primary {
-    @apply bg-indigo-600 hover:bg-indigo-500 text-white font-medium p-2 rounded-md
+    @apply bg-brand-600 hover:bg-brand-500 text-white font-medium p-2 rounded-md
   }
 }

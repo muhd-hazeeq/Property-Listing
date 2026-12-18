@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\ListingType;
+use App\Enums\MalaysianState;
+use App\Enums\PropertyType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +19,23 @@ class Listing extends Model
 
     // user_id is deliberately not fillable: the owner is set from the
     // logged-in user, never from form input.
-    protected $fillable = ['beds', 'baths', 'area', 'city', 'code', 'street', 'street_nr', 'price'];
+    protected $fillable = [
+        'listing_type', 'property_type', 'title', 'description',
+        'beds', 'baths', 'area', 'street_nr', 'street', 'code', 'city', 'state', 'price',
+    ];
+
+    /**
+     * Read these columns as enums (ListingType::Rent rather than 'rent').
+     * In JSON for Vue they still appear as their plain string values.
+     */
+    protected function casts(): array
+    {
+        return [
+            'listing_type' => ListingType::class,
+            'property_type' => PropertyType::class,
+            'state' => MalaysianState::class,
+        ];
+    }
 
     protected static function booted(): void
     {
@@ -34,7 +53,8 @@ class Listing extends Model
      * Listing::filter(['beds' => 2, 'city' => 'Johor'])->get().
      *
      * Values come straight from the query string, so anything that isn't a
-     * number (or is empty) is ignored instead of causing an error.
+     * number or a known option (or is empty) is ignored instead of causing
+     * an error. "type" is sale/rent (?type=rent), the others match columns.
      */
     #[Scope]
     protected function filter(Builder $query, array $filters): void
@@ -43,7 +63,15 @@ class Listing extends Model
             ? (int) $filters[$key]
             : null;
 
+        // tryFrom() returns null for unknown values, and when(null) skips the condition.
+        $option = fn (string $key, string $enum) => is_string($filters[$key] ?? null)
+            ? $enum::tryFrom($filters[$key])
+            : null;
+
         $query
+            ->when($option('type', ListingType::class), fn ($q, $value) => $q->where('listing_type', $value))
+            ->when($option('property_type', PropertyType::class), fn ($q, $value) => $q->where('property_type', $value))
+            ->when($option('state', MalaysianState::class), fn ($q, $value) => $q->where('state', $value))
             ->when($number('price_from'), fn ($q, $value) => $q->where('price', '>=', $value))
             ->when($number('price_to'), fn ($q, $value) => $q->where('price', '<=', $value))
             ->when($number('beds'), fn ($q, $value) => $q->where('beds', '>=', $value))
