@@ -18,33 +18,34 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class ListingFactory extends Factory
 {
     /**
-     * [town, postcode, state, price per sq ft (RM) for sale].
+     * [town, postcode, state, price per sq ft (RM) for sale, latitude, longitude
+     * of the town centre].
      * Kept together so a listing never gets a postcode from another town.
      */
     private const LOCATIONS = [
-        ['Mont Kiara', '50480', MalaysianState::KualaLumpur, 800],
-        ['Bangsar', '59100', MalaysianState::KualaLumpur, 850],
-        ['Cheras', '56000', MalaysianState::KualaLumpur, 480],
-        ['Setapak', '53300', MalaysianState::KualaLumpur, 450],
-        ['Bukit Jalil', '57000', MalaysianState::KualaLumpur, 600],
-        ['Petaling Jaya', '46150', MalaysianState::Selangor, 600],
-        ['Subang Jaya', '47500', MalaysianState::Selangor, 550],
-        ['Shah Alam', '40150', MalaysianState::Selangor, 420],
-        ['Puchong', '47100', MalaysianState::Selangor, 450],
-        ['Cyberjaya', '63000', MalaysianState::Selangor, 400],
-        ['Kajang', '43000', MalaysianState::Selangor, 380],
-        ['Putrajaya', '62250', MalaysianState::Putrajaya, 450],
-        ['George Town', '10200', MalaysianState::Penang, 650],
-        ['Bayan Lepas', '11900', MalaysianState::Penang, 500],
-        ['Johor Bahru', '80100', MalaysianState::Johor, 400],
-        ['Iskandar Puteri', '79100', MalaysianState::Johor, 420],
-        ['Ipoh', '30450', MalaysianState::Perak, 300],
-        ['Melaka', '75000', MalaysianState::Melaka, 330],
-        ['Seremban', '70200', MalaysianState::NegeriSembilan, 320],
-        ['Kuantan', '25200', MalaysianState::Pahang, 300],
-        ['Kota Kinabalu', '88000', MalaysianState::Sabah, 450],
-        ['Kuching', '93350', MalaysianState::Sarawak, 400],
-        ['Alor Setar', '05100', MalaysianState::Kedah, 260],
+        ['Mont Kiara', '50480', MalaysianState::KualaLumpur, 800, 3.1685, 101.652],
+        ['Bangsar', '59100', MalaysianState::KualaLumpur, 850, 3.13, 101.671],
+        ['Cheras', '56000', MalaysianState::KualaLumpur, 480, 3.106, 101.726],
+        ['Setapak', '53300', MalaysianState::KualaLumpur, 450, 3.198, 101.714],
+        ['Bukit Jalil', '57000', MalaysianState::KualaLumpur, 600, 3.058, 101.69],
+        ['Petaling Jaya', '46150', MalaysianState::Selangor, 600, 3.1073, 101.6067],
+        ['Subang Jaya', '47500', MalaysianState::Selangor, 550, 3.0567, 101.5851],
+        ['Shah Alam', '40150', MalaysianState::Selangor, 420, 3.0733, 101.5185],
+        ['Puchong', '47100', MalaysianState::Selangor, 450, 3.033, 101.617],
+        ['Cyberjaya', '63000', MalaysianState::Selangor, 400, 2.9213, 101.6559],
+        ['Kajang', '43000', MalaysianState::Selangor, 380, 2.9927, 101.7909],
+        ['Putrajaya', '62250', MalaysianState::Putrajaya, 450, 2.9264, 101.6964],
+        ['George Town', '10200', MalaysianState::Penang, 650, 5.4141, 100.3288],
+        ['Bayan Lepas', '11900', MalaysianState::Penang, 500, 5.2945, 100.2593],
+        ['Johor Bahru', '80100', MalaysianState::Johor, 400, 1.4927, 103.7414],
+        ['Iskandar Puteri', '79100', MalaysianState::Johor, 420, 1.426, 103.637],
+        ['Ipoh', '30450', MalaysianState::Perak, 300, 4.5975, 101.0901],
+        ['Melaka', '75000', MalaysianState::Melaka, 330, 2.1896, 102.2501],
+        ['Seremban', '70200', MalaysianState::NegeriSembilan, 320, 2.7258, 101.9424],
+        ['Kuantan', '25200', MalaysianState::Pahang, 300, 3.8077, 103.326],
+        ['Kota Kinabalu', '88000', MalaysianState::Sabah, 450, 5.9804, 116.0735],
+        ['Kuching', '93350', MalaysianState::Sarawak, 400, 1.5533, 110.3592],
+        ['Alor Setar', '05100', MalaysianState::Kedah, 260, 6.1248, 100.3678],
     ];
 
     /**
@@ -76,7 +77,7 @@ class ListingFactory extends Factory
     public function definition(): array
     {
         $type = fake()->randomElement(PropertyType::cases());
-        [$town, $postcode, $state, $pricePerSqft] = fake()->randomElement(self::LOCATIONS);
+        [$town, $postcode, $state, $pricePerSqft, $lat, $lng] = fake()->randomElement(self::LOCATIONS);
         [$minBeds, $maxBeds, $minArea, $maxArea] = self::SIZES[$type->value];
 
         $beds = fake()->numberBetween($minBeds, $maxBeds);
@@ -110,6 +111,9 @@ class ListingFactory extends Factory
             'code' => $postcode,
             'city' => $town,
             'state' => $state,
+            // Within about 1 km of the town centre.
+            'latitude' => round($lat + fake()->randomFloat(5, -0.009, 0.009), 5),
+            'longitude' => round($lng + fake()->randomFloat(5, -0.009, 0.009), 5),
             // Sale: price per sq ft ±25%, rounded to RM 1,000. Rent: roughly
             // 0.35% of that value per month, rounded to RM 50.
             'price' => function (array $attributes) use ($pricePerSqft, $priceFactor) {

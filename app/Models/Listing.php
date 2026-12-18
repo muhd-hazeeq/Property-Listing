@@ -23,6 +23,7 @@ class Listing extends Model
     protected $fillable = [
         'listing_type', 'property_type', 'title', 'description',
         'beds', 'baths', 'area', 'street_nr', 'street', 'code', 'city', 'state', 'price',
+        'latitude', 'longitude',
     ];
 
     /**
@@ -36,6 +37,9 @@ class Listing extends Model
             'property_type' => PropertyType::class,
             'state' => MalaysianState::class,
             'published_at' => 'datetime',
+            // Decimal columns arrive as strings; Leaflet wants numbers.
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
     }
 

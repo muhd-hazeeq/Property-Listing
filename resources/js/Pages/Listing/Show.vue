@@ -79,6 +79,18 @@
                 </div>
             </Box>
 
+            <Box v-if="listing.latitude !== null">
+                <template #header>Location</template>
+                <ListingMap :listings="[listing]" :popups="false" class="h-64" />
+                <a
+                    :href="`https://www.google.com/maps/dir/?api=1&destination=${listing.latitude},${listing.longitude}`"
+                    target="_blank"
+                    rel="noopener"
+                    class="mt-2 inline-block text-sm text-brand-600 dark:text-brand-300"
+                >
+                    Get directions &nearr;
+                </a>
+            </Box>
             <EnquiryBox :listing="listing" :enquiries="enquiries" />
         </div>
     </div>
@@ -91,6 +103,7 @@
     import EnquiryBox from '@/Components/EnquiryBox.vue'
     import FavouriteButton from '@/Components/FavouriteButton.vue'
     import ListingBadges from '@/Components/ListingBadges.vue'
+    import ListingMap from '@/Components/ListingMap.vue'
     import ListingUtil from '@/Components/ListingUtil.vue'
     import Price from '@/Components/Price.vue'
     import Box from '../../Components/UI/Box.vue'

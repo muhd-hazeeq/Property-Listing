@@ -25,6 +25,8 @@
     city: '',
     state: '',
     price: null,
+    latitude: null,
+    longitude: null,
   })
   // transform() adds "publish" to what is sent, without making it a form field.
   const save = (publish) => form

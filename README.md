@@ -20,9 +20,13 @@ restore anything they delete.
   - addresses in Malaysian order (unit, street, postcode, town, state), with units like `B-12-3`;
   - validated 5-digit postcodes and all 13 states and 3 federal territories;
   - prices in RM.
-- **Browse and search:** filter by sale or rent, state, town, property type, price range,
-  minimum bedrooms and bathrooms, and built-up area. Filters live in the URL, so a search can
-  be bookmarked or shared, and results are paginated.
+- **Browse and search:** separate Buy and Rent pages with keyword search, sorting, and filters
+  for state, town, property type, price range, minimum bedrooms and bathrooms, and built-up
+  area. Filters live in the URL, so a search can be bookmarked or shared, and results are
+  paginated.
+- **Map:** owners drop an optional pin on an OpenStreetMap map (Leaflet) in the listing form.
+  The listing page shows where it is, and Buy/Rent have a map view with every matching
+  listing as a pin.
 - **Listings with a title and description,** shown on cards and on the listing page.
 - **Accounts:** registration, login, password reset, email verification and profile
   management (Laravel Breeze).
@@ -30,9 +34,18 @@ restore anything they delete.
   owner can edit, delete or manage its photos. This is enforced on the server with a Laravel
   Policy, not just hidden in the UI.
 - **Photo uploads:** multiple images per listing, validated for type (JPG, PNG, WebP) and size
-  (5 MB), stored with Laravel's filesystem and removed from disk when deleted.
-- **My listings dashboard:** the owner's listings with totals (count, total sale value,
-  total monthly rent, listings without photos) and quick actions.
+  (5 MB), stored with Laravel's filesystem and removed from disk when deleted. A queued job
+  makes smaller WebP copies for cards and the gallery, and owners choose the cover photo
+  and the order.
+- **Drafts:** save a listing without publishing it. Drafts are only visible to their owner
+  until they're published.
+- **Enquiries:** logged-in visitors message a listing's owner, who gets an email (Reply-To
+  the sender) and an inbox with an unread count. Rate-limited against spam.
+- **Favourites:** a heart on every listing saves it to a "Saved" page; owners see how many
+  people saved each listing.
+- **My listings dashboard:** the owner's listings in Live, Drafts and Deleted tabs, with
+  totals (count, total sale value, total monthly rent, drafts, listings without photos) and
+  quick actions.
 - **Soft deletes:** deleted listings can be restored from a "Deleted" tab, or removed
   permanently (photos included) after confirmation.
 - **Friendly feedback:** clear validation messages, dismissible success and error messages,
@@ -188,8 +201,9 @@ GitHub Actions runs on every push and pull request:
 ## Possible improvements
 
 - Deploy with PostgreSQL and S3-compatible storage for uploaded photos
-- Generate resized thumbnails for uploaded images
-- Let visitors make offers on a listing (the listing page has a placeholder for this)
+- Use a map tile provider for production traffic: OpenStreetMap's own tile servers are
+  fine for a demo, but their usage policy asks heavier users to use a commercial provider
+- Saved searches with email alerts, and an admin area for moderation
 - Upgrade to Tailwind CSS 4 and Inertia 3
 
 ## What I learned

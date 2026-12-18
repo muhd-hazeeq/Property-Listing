@@ -67,6 +67,10 @@ class ListingRequest extends FormRequest
             'city' => ['required', 'string', 'max:100'],
             'state' => ['required', Rule::enum(MalaysianState::class)],
             'price' => ['required', 'integer', "min:{$minPrice}", "max:{$maxPrice}"],
+            // The map pin: optional, but both or neither, and inside a box
+            // around Malaysia (Perlis to Sabah) so a slip can't put it abroad.
+            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:0.8,7.5'],
+            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:99.5,119.5'],
         ];
     }
 
@@ -107,6 +111,10 @@ class ListingRequest extends FormRequest
             'listing_type.enum' => 'Choose whether the property is for sale or for rent.',
             'property_type.enum' => 'Choose a property type from the list.',
             'state.enum' => 'Choose a state from the list.',
+            'latitude.between' => 'Put the pin somewhere in Malaysia.',
+            'longitude.between' => 'Put the pin somewhere in Malaysia.',
+            'latitude.required_with' => 'The map pin is incomplete. Click the map again.',
+            'longitude.required_with' => 'The map pin is incomplete. Click the map again.',
             '*.integer' => 'The :attribute must be a whole number.',
         ];
     }

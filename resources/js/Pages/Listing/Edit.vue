@@ -26,6 +26,8 @@
     // Older listings may not have a state yet.
     state: props.listing.state ?? '',
     price: props.listing.price,
+    latitude: props.listing.latitude,
+    longitude: props.listing.longitude,
   })
   const update = () => form.put(route('listing.update', props.listing.id))
 </script>

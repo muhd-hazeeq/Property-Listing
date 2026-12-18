@@ -100,6 +100,13 @@
                     </select>
                     <div v-if="form.errors.state" class="input-error">{{ form.errors.state }}</div>
                 </div>
+                <div class="col-span-6">
+                    <span class="label">Map pin</span>
+                    <MapPicker :form="form" />
+                    <div v-if="form.errors.latitude || form.errors.longitude" class="input-error">
+                        {{ form.errors.latitude || form.errors.longitude }}
+                    </div>
+                </div>
             </div>
         </Box>
 
@@ -127,6 +134,7 @@
 </template>
 
 <script setup>
+    import MapPicker from '@/Components/MapPicker.vue'
     import Box from '@/Components/UI/Box.vue'
     import { useListingOptions } from '@/Composables/useListingOptions'
 

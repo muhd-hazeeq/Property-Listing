@@ -20,6 +20,7 @@
     },
     "dependencies": {
         "@inertiajs/vue3": "^2.3.29",
+        "leaflet": "^1.9.4",
         "vue": "^3.5.48"
     }
 }

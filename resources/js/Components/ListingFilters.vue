@@ -93,6 +93,8 @@
         listingType: String,
         // Number of matching listings, shown next to the sort menu.
         total: Number,
+        // 'grid' or 'map': kept when the filters change.
+        view: String,
     })
 
     const { options } = useListingOptions()
@@ -114,7 +116,10 @@
 
     const hasFilters = computed(() => keys.some((key) => props.filters[key]))
 
-    const visit = (query) => router.get(route(props.listingType === 'rent' ? 'listing.rent' : 'listing.sale'), query, {
+    const visit = (query) => router.get(route(props.listingType === 'rent' ? 'listing.rent' : 'listing.sale'), {
+        ...query,
+        ...(props.view === 'map' ? { view: 'map' } : {}),
+    }, {
         // Keep the form's state and the scroll position; only the
         // listings and the URL change.
         preserveState: true,
