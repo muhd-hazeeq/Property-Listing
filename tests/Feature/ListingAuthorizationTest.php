@@ -98,13 +98,14 @@ class ListingAuthorizationTest extends TestCase
         Listing::factory()->for($user, 'owner')->create();
         Listing::factory()->create();
 
+        // Newest first, so the other user's listing comes first.
         $this->actingAs($user)
             ->get(route('listing.index'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Listing/Index')
-                ->has('listings', 2)
-                ->where('listings.0.can.update', true)
-                ->where('listings.1.can.update', false)
+                ->has('listings.data', 2)
+                ->where('listings.data.0.can.update', false)
+                ->where('listings.data.1.can.update', true)
             );
     }
 }

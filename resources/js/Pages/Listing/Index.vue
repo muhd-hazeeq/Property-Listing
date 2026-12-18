@@ -1,43 +1,61 @@
 <template>
-    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        <Box v-for="listing in listings" :key="listing.id">
-            <div>
-                <Link :href="route('listing.show', listing.id)">
-                    <img
-                        v-if="listing.images.length"
-                        :src="listing.images[0].src"
-                        alt=""
-                        class="mb-2 w-full aspect-[4/3] object-cover rounded-md"
-                    />
-                    <Price :price="listing.price" class="text-2xl font-bold" />
-                    <ListingUtil :listing="listing" class="text-lg" />
-                    <ListingAddress :listing="listing" class="text-gray-500" />
-                </Link>
-            </div>
-            <div v-if="listing.can.update" class="flex gap-4">
-                <Link :href="route('listing.edit', listing.id)">
+    <ListingFilters :filters="filters" />
+
+    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
+        {{ listings.total }} {{ listings.total === 1 ? 'listing' : 'listings' }} found
+    </p>
+
+    <div v-if="listings.data.length" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <Box v-for="listing in listings.data" :key="listing.id" class="flex flex-col">
+            <Link :href="route('listing.show', listing.id)" class="flex-1">
+                <img
+                    v-if="listing.images.length"
+                    :src="listing.images[0].src"
+                    alt=""
+                    class="mb-2 w-full aspect-[4/3] object-cover rounded-md"
+                />
+                <div
+                    v-else
+                    class="mb-2 w-full aspect-[4/3] rounded-md bg-gray-100 dark:bg-gray-800 flex items-center justify-center text-gray-400"
+                >
+                    No image
+                </div>
+                <Price :price="listing.price" class="text-2xl font-bold" />
+                <ListingUtil :listing="listing" class="text-lg" />
+                <ListingAddress :listing="listing" class="text-gray-500" />
+            </Link>
+            <div v-if="listing.can.update || listing.can.delete" class="mt-2 flex gap-4 text-sm">
+                <Link v-if="listing.can.update" :href="route('listing.edit', listing.id)">
                     Edit
                 </Link>
-                <Link :href="route('listing.image.create', listing.id)">
+                <Link v-if="listing.can.update" :href="route('listing.image.create', listing.id)">
                     Images ({{ listing.images.length }})
                 </Link>
-            </div>
-            <div v-if="listing.can.delete">
-                <Link :href="route('listing.destroy', listing.id)" method="delete" as="button">
+                <Link v-if="listing.can.delete" :href="route('listing.destroy', listing.id)" method="delete" as="button" preserve-scroll>
                     Delete
                 </Link>
             </div>
         </Box>
     </div>
+    <Box v-else class="text-center text-gray-500">
+        No listings match these filters.
+    </Box>
+
+    <Pagination :links="listings.links" class="mt-6" />
 </template>
 
 <script setup>
     import { Link } from '@inertiajs/vue3'
-    import ListingAddress from '../../Components/ListingAddress.vue'
+    import ListingAddress from '@/Components/ListingAddress.vue'
+    import ListingFilters from '@/Components/ListingFilters.vue'
     import Box from '@/Components/UI/Box.vue'
+    import Pagination from '@/Components/UI/Pagination.vue'
     import ListingUtil from '@/Components/ListingUtil.vue'
     import Price from '@/Components/Price.vue'
+
     defineProps({
-        listings: Array
+        // A Laravel paginator: { data: [...], links: [...], total, ... }
+        listings: Object,
+        filters: Object,
     })
 </script>

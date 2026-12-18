@@ -13,11 +13,25 @@ class ListingController extends Controller
      */
     public function index(Request $request)
     {
+        $filters = $request->only([
+            'price_from', 'price_to', 'beds', 'baths', 'area_from', 'area_to', 'city',
+        ]);
+
         return inertia(
             'Listing/Index',
             [
-                'listings' => Listing::with('images')->get()
-                    ->map(fn (Listing $listing) => $this->withPermissions($listing, $request)),
+                // Sent back so the filter form shows what is in the URL.
+                // (object) so "no filters" is sent as {} rather than [].
+                'filters' => (object) $filters,
+                'listings' => Listing::query()
+                    ->filter($filters)
+                    ->with('images')
+                    ->latest()
+                    ->orderByDesc('id')
+                    ->paginate(9)
+                    // Keep the filters in the page links (?city=X&page=2).
+                    ->withQueryString()
+                    ->through(fn (Listing $listing) => $this->withPermissions($listing, $request)),
             ]
         );
     }

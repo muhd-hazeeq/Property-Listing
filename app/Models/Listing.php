@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,6 +24,33 @@ class Listing extends Model
         static::deleting(function (Listing $listing) {
             $listing->images->each->delete();
         });
+    }
+
+    /**
+     * Narrow the query by the search filters from the index page, e.g.
+     * Listing::filter(['beds' => 2, 'city' => 'Johor'])->get().
+     *
+     * Values come straight from the query string, so anything that isn't a
+     * number (or is empty) is ignored instead of causing an error.
+     */
+    #[Scope]
+    protected function filter(Builder $query, array $filters): void
+    {
+        $number = fn (string $key) => isset($filters[$key]) && is_numeric($filters[$key])
+            ? (int) $filters[$key]
+            : null;
+
+        $query
+            ->when($number('price_from'), fn ($q, $value) => $q->where('price', '>=', $value))
+            ->when($number('price_to'), fn ($q, $value) => $q->where('price', '<=', $value))
+            ->when($number('beds'), fn ($q, $value) => $q->where('beds', '>=', $value))
+            ->when($number('baths'), fn ($q, $value) => $q->where('baths', '>=', $value))
+            ->when($number('area_from'), fn ($q, $value) => $q->where('area', '>=', $value))
+            ->when($number('area_to'), fn ($q, $value) => $q->where('area', '<=', $value))
+            ->when(
+                is_string($filters['city'] ?? null) ? trim($filters['city']) : null,
+                fn ($q, $city) => $q->where('city', 'like', '%'.$city.'%'),
+            );
     }
 
     public function owner(): BelongsTo
