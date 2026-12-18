@@ -1,5 +1,7 @@
+import forms from '@tailwindcss/forms'
+
 /** @type {import('tailwindcss').Config} */
-module.exports = {
+export default {
   content: [
     './storage/framework/views/*.php',
     './resources/views/**/*.blade.php',
@@ -9,6 +11,6 @@ module.exports = {
     extend: {},
   },
   plugins: [
-    require('@tailwindcss/forms'),
+    forms,
   ],
 }
