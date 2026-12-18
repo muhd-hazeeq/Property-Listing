@@ -9,7 +9,8 @@
                     <Link :href="route('listing.index')">LaraZillow</Link>
                 </div>
                 <div v-if="user" class="flex items-center gap-4">
-                    <Link :href="route('dashboard')" class="text-sm text-gray-500 dark:text-gray-400">{{ user.name }}</Link>
+                    <Link :href="route('dashboard')" class="text-sm font-medium" :class="{ 'text-indigo-600 dark:text-indigo-300': route().current('dashboard') }">My listings</Link>
+                    <Link :href="route('profile.edit')" class="text-sm text-gray-500 dark:text-gray-400" title="Profile">{{ user.name }}</Link>
                     <Link :href="route('listing.create')" class="btn-primary">+ New Listing</Link>
                     <Link :href="route('logout')" method="post" as="button" class="text-sm text-gray-500 dark:text-gray-400">Log out</Link>
                 </div>

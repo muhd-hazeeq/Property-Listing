@@ -17,10 +17,10 @@ createInertiaApp({
             import.meta.glob('./Pages/**/*.vue'),
         );
 
-        // Listing pages use MainLayout as a "persistent layout" (it stays
-        // mounted between visits). Breeze's Auth/Profile/Dashboard pages
-        // wrap themselves in GuestLayout/AuthenticatedLayout instead.
-        if (name.startsWith('Listing/')) {
+        // Every page uses MainLayout as a "persistent layout" (it stays
+        // mounted between visits), except the login/register pages, which
+        // wrap themselves in GuestLayout.
+        if (!name.startsWith('Auth/')) {
             page.default.layout ??= MainLayout;
         }
 
