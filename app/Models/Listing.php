@@ -95,13 +95,22 @@ class Listing extends Model
     #[Scope]
     protected function search(Builder $query, mixed $keywords): void
     {
-        if (! is_string($keywords)) {
+        // No search (or only spaces): show everything.
+        if (! is_string($keywords) || trim($keywords) === '') {
             return;
         }
 
         // % and _ are LIKE wildcards; they mean nothing in a property search,
-        // so they are removed rather than allowed to match everything.
+        // so they are treated as spaces rather than allowed to match anything.
         $words = preg_split('/\s+/', trim(str_replace(['%', '_'], ' ', mb_substr($keywords, 0, 100))), -1, PREG_SPLIT_NO_EMPTY);
+
+        // The user typed something, but only wildcards (e.g. "%"). Searching
+        // for nothing would show every listing, so match nothing instead.
+        if ($words === []) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
 
         foreach (array_slice($words, 0, 6) as $word) {
             // The inner where() wraps the ORs in brackets:

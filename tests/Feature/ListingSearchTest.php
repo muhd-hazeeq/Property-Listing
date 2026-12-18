@@ -94,8 +94,12 @@ class ListingSearchTest extends TestCase
     {
         $this->seedListings();
 
-        // A lone % would otherwise be a LIKE wildcard matching every row.
+        // % and _ are LIKE wildcards: on their own they would match every row.
+        $this->assertSame([], $this->titlesFor(['q' => '%']));
+        $this->assertSame([], $this->titlesFor(['q' => '_']));
+        $this->assertSame([], $this->titlesFor(['q' => '%%% __']));
         $this->assertSame([], $this->titlesFor(['q' => '%xyz%']));
+        $this->assertSame(['Corner-lot Semi-D'], $this->titlesFor(['q' => '%penang%']));
         $this->assertCount(3, $this->titlesFor(['q' => '   ']));
         $this->assertCount(3, $this->titlesFor(['q' => ['not', 'a', 'string']]));
     }
