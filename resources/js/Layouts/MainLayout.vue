@@ -8,8 +8,14 @@
                 <div class="text-xl text-indigo-600 dark:text-indigo-300 font-bold text-center">
                     <Link :href="route('listing.index')">LaraZillow</Link>
                 </div>
-                <div>
+                <div v-if="user" class="flex items-center gap-4">
+                    <Link :href="route('dashboard')" class="text-sm text-gray-500 dark:text-gray-400">{{ user.name }}</Link>
                     <Link :href="route('listing.create')" class="btn-primary">+ New Listing</Link>
+                    <Link :href="route('logout')" method="post" as="button" class="text-sm text-gray-500 dark:text-gray-400">Log out</Link>
+                </div>
+                <div v-else class="flex items-center gap-4">
+                    <Link :href="route('login')" class="text-sm">Log in</Link>
+                    <Link :href="route('register')" class="btn-primary">Register</Link>
                 </div>
             </nav>
         </div>
@@ -25,5 +31,7 @@
 <script setup>
     import { Link, usePage } from '@inertiajs/vue3'
     import { computed } from 'vue'
-    const flashSuccess = computed(() => usePage().props.flash.success)
+    const page = usePage()
+    const flashSuccess = computed(() => page.props.flash.success)
+    const user = computed(() => page.props.auth.user)
 </script>

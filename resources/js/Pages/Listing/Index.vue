@@ -8,12 +8,12 @@
                     <ListingAddress :listing="listing" class="text-gray-500" />
                 </Link>
             </div>
-            <div>
+            <div v-if="listing.can.update">
                 <Link :href="route('listing.edit', listing.id)">
                     Edit
                 </Link>
             </div>
-            <div>
+            <div v-if="listing.can.delete">
                 <Link :href="route('listing.destroy', listing.id)" method="delete" as="button">
                     Delete
                 </Link>

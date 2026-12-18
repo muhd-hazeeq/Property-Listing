@@ -12,10 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Runs on every web request so Inertia can turn controller responses
-        // into page objects and share props (like flash messages) with Vue.
+        // HandleInertiaRequests runs on every web request so Inertia can turn
+        // controller responses into page objects and share props (like the
+        // logged-in user and flash messages) with Vue.
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
+            \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

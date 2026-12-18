@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,6 +18,9 @@ class ListingFactory extends Factory
     public function definition(): array
     {
         return [
+            // Creates an owner automatically unless one is given, e.g.
+            // Listing::factory()->for($user, 'owner')->create().
+            'user_id' => User::factory(),
             'beds' => fake()->numberBetween(1,7),
             'baths' => fake()->numberBetween(1,7),
             'area' => fake()->numberBetween(30, 400),

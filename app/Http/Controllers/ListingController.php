@@ -4,18 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Listing;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class ListingController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         return inertia(
             'Listing/Index',
             [
                 'listings' => Listing::all()
+                    ->map(fn (Listing $listing) => $this->withPermissions($listing, $request)),
             ]
         );
     }
@@ -25,6 +27,8 @@ class ListingController extends Controller
      */
     public function create()
     {
+        Gate::authorize('create', Listing::class);
+
         return inertia('Listing/Create');
     }
 
@@ -33,6 +37,8 @@ class ListingController extends Controller
      */
     public function store(Request $request)
     {
+        Gate::authorize('create', Listing::class);
+
         $validatedData = $request->validate([
             'beds' => 'required|integer|min:0|max:20',
             'baths' => 'required|integer|min:0|max:20',
@@ -43,20 +49,22 @@ class ListingController extends Controller
             'street_nr' => 'required|integer|min:1|max:1000',
             'price' => 'required|integer|min:1|max:20000000',
         ]);
- 
-        Listing::create($validatedData);
-        return redirect()->route('listing.index')->with('success','Listing was created!');
+
+        // Creating through the relationship sets user_id to the logged-in user.
+        $request->user()->listings()->create($validatedData);
+
+        return redirect()->route('listing.index')->with('success', 'Listing was created!');
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Listing $listing)
+    public function show(Request $request, Listing $listing)
     {
         return inertia(
             'Listing/Show',
             [
-                'listing' => $listing
+                'listing' => $this->withPermissions($listing, $request),
             ]
         );
     }
@@ -66,10 +74,12 @@ class ListingController extends Controller
      */
     public function edit(Listing $listing)
     {
+        Gate::authorize('update', $listing);
+
         return inertia(
             'Listing/Edit',
             [
-                'listing' => $listing
+                'listing' => $listing,
             ]
         );
     }
@@ -79,6 +89,8 @@ class ListingController extends Controller
      */
     public function update(Request $request, Listing $listing)
     {
+        Gate::authorize('update', $listing);
+
         $validatedData = $request->validate([
             'beds' => 'required|integer|min:0|max:20',
             'baths' => 'required|integer|min:0|max:20',
@@ -89,9 +101,10 @@ class ListingController extends Controller
             'street_nr' => 'required|integer|min:1|max:1000',
             'price' => 'required|integer|min:1|max:20000000',
         ]);
- 
+
         $listing->update($validatedData);
-        return redirect()->route('listing.index')->with('success','Listing was updated!');
+
+        return redirect()->route('listing.index')->with('success', 'Listing was updated!');
     }
 
     /**
@@ -99,7 +112,28 @@ class ListingController extends Controller
      */
     public function destroy(Listing $listing)
     {
+        Gate::authorize('delete', $listing);
+
         $listing->delete();
-        return redirect()->back()->with('success','Listing was deleted!');
+
+        return redirect()->back()->with('success', 'Listing was deleted!');
+    }
+
+    /**
+     * Add the current user's permissions so the UI can hide buttons the user
+     * isn't allowed to use. The Policy checks above are what actually enforce
+     * the rules; this only keeps the UI in sync with them.
+     */
+    private function withPermissions(Listing $listing, Request $request): array
+    {
+        $user = $request->user();
+
+        return [
+            ...$listing->toArray(),
+            'can' => [
+                'update' => $user?->can('update', $listing) ?? false,
+                'delete' => $user?->can('delete', $listing) ?? false,
+            ],
+        ];
     }
 }
