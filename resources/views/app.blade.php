@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
-        <meta name="description" content="ProperLy: find, list and manage property in Malaysia. Manage your property, properly.">
+        <meta name="description" content="ProperLy: find, list and manage property for sale and rent in Malaysia. Property, managed properly.">
         <!-- Favicons: browsers that support SVG use it, others the 32px PNG;
              iPhones and iPads use the apple-touch-icon for home screen shortcuts. -->
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">

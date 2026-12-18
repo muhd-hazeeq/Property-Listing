@@ -1,6 +1,6 @@
 # ProperLy
 
-**Manage your property, properly.**
+**Property, managed properly.**
 
 [![CI](https://github.com/muhd-hazeeq/Property-Listing/actions/workflows/ci.yml/badge.svg)](https://github.com/muhd-hazeeq/Property-Listing/actions/workflows/ci.yml)
 

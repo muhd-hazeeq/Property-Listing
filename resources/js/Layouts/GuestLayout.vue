@@ -11,7 +11,6 @@ import AppLogo from '@/Components/AppLogo.vue';
             <Link href="/" aria-label="ProperLy home">
                 <AppLogo class="h-14" />
             </Link>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Manage your property, properly.</p>
         </div>
 
         <div
