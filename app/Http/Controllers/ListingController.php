@@ -16,7 +16,7 @@ class ListingController extends Controller
         return inertia(
             'Listing/Index',
             [
-                'listings' => Listing::all()
+                'listings' => Listing::with('images')->get()
                     ->map(fn (Listing $listing) => $this->withPermissions($listing, $request)),
             ]
         );
@@ -64,7 +64,7 @@ class ListingController extends Controller
         return inertia(
             'Listing/Show',
             [
-                'listing' => $this->withPermissions($listing, $request),
+                'listing' => $this->withPermissions($listing->load('images'), $request),
             ]
         );
     }

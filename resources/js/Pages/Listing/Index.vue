@@ -3,14 +3,23 @@
         <Box v-for="listing in listings" :key="listing.id">
             <div>
                 <Link :href="route('listing.show', listing.id)">
+                    <img
+                        v-if="listing.images.length"
+                        :src="listing.images[0].src"
+                        alt=""
+                        class="mb-2 w-full aspect-[4/3] object-cover rounded-md"
+                    />
                     <Price :price="listing.price" class="text-2xl font-bold" />
                     <ListingUtil :listing="listing" class="text-lg" />
                     <ListingAddress :listing="listing" class="text-gray-500" />
                 </Link>
             </div>
-            <div v-if="listing.can.update">
+            <div v-if="listing.can.update" class="flex gap-4">
                 <Link :href="route('listing.edit', listing.id)">
                     Edit
+                </Link>
+                <Link :href="route('listing.image.create', listing.id)">
+                    Images ({{ listing.images.length }})
                 </Link>
             </div>
             <div v-if="listing.can.delete">

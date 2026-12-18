@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ListingImageController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -15,6 +16,13 @@ Route::resource('listing', ListingController::class)
 
 Route::resource('listing', ListingController::class)
     ->only(['index', 'show']);
+
+// Nested resource: /listing/{listing}/image/... scoped() makes Laravel check
+// that the {image} in the URL really belongs to that {listing} (404 if not).
+Route::resource('listing.image', ListingImageController::class)
+    ->only(['create', 'store', 'destroy'])
+    ->scoped()
+    ->middleware('auth');
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');

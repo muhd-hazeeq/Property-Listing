@@ -18,6 +18,15 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    protected static function booted(): void
+    {
+        // Same idea as Listing::booted(): go through Eloquent so uploaded
+        // image files are cleaned up when an account is deleted.
+        static::deleting(function (User $user) {
+            $user->listings->each->delete();
+        });
+    }
+
     public function listings(): HasMany
     {
         return $this->hasMany(Listing::class);
