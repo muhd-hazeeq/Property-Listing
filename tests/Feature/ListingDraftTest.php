@@ -142,15 +142,30 @@ class ListingDraftTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->has('listings.data', 0));
     }
 
-    public function test_the_dashboard_counts_and_lists_drafts(): void
+    public function test_the_dashboard_has_live_drafts_and_deleted_tabs(): void
     {
-        Listing::factory()->for($this->owner, 'owner')->create();
+        $live = Listing::factory()->for($this->owner, 'owner')->create();
+        $deleted = Listing::factory()->for($this->owner, 'owner')->create();
+        $deleted->delete();
 
-        $this->actingAs($this->owner)->get(route('dashboard'))
-            ->assertInertia(fn (Assert $page) => $page
-                ->where('stats.drafts', 1)
-                ->where('stats.listings', 2)
-                ->has('listings.data', 2));
+        $tabs = [
+            [[], 'live', $live],
+            [['tab' => 'drafts'], 'drafts', $this->draft],
+            [['tab' => 'deleted'], 'deleted', $deleted],
+            [['deleted' => 1], 'deleted', $deleted], // the older link still works
+            [['tab' => 'nonsense'], 'live', $live],
+        ];
+
+        foreach ($tabs as [$query, $tab, $only]) {
+            $this->actingAs($this->owner)->get(route('dashboard', $query))
+                ->assertInertia(fn (Assert $page) => $page
+                    ->where('tab', $tab)
+                    ->has('listings.data', 1)
+                    ->where('listings.data.0.id', $only->id)
+                    ->where('stats.live', 1)
+                    ->where('stats.drafts', 1)
+                    ->where('stats.deleted', 1));
+        }
     }
 
     public function test_newest_sorts_by_when_a_listing_went_live(): void

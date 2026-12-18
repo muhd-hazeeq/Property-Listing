@@ -21,7 +21,9 @@
         </Box>
         <Box>
             <template #header>Drafts</template>
-            <div class="text-2xl font-bold">{{ stats.drafts }}</div>
+            <Link :href="route('dashboard', { tab: 'drafts' })" class="text-2xl font-bold text-brand-600 dark:text-brand-300">
+                {{ stats.drafts }}
+            </Link>
         </Box>
         <Box>
             <template #header>Without photos</template>
@@ -33,18 +35,14 @@
 
     <nav class="mb-4 flex gap-4 border-b border-gray-200 dark:border-gray-700 text-sm" aria-label="Listing status">
         <Link
-            :href="route('dashboard')"
+            v-for="item in tabs"
+            :key="item.key"
+            :href="item.href"
             class="pb-2 -mb-px border-b-2"
-            :class="!showDeleted ? 'border-accent-400 text-brand-600 dark:text-brand-300' : 'border-transparent text-gray-500'"
+            :class="tab === item.key ? 'border-accent-400 text-brand-600 dark:text-brand-300' : 'border-transparent text-gray-500'"
+            :aria-current="tab === item.key ? 'page' : undefined"
         >
-            Active ({{ stats.listings }})
-        </Link>
-        <Link
-            :href="route('dashboard', { deleted: 1 })"
-            class="pb-2 -mb-px border-b-2"
-            :class="showDeleted ? 'border-accent-400 text-brand-600 dark:text-brand-300' : 'border-transparent text-gray-500'"
-        >
-            Deleted ({{ stats.deleted }})
+            {{ item.label }} ({{ item.count }})
         </Link>
     </nav>
 
@@ -128,6 +126,13 @@
     <Box v-else-if="showDeleted" class="text-center text-gray-500">
         No deleted listings.
     </Box>
+    <Box v-else-if="tab === 'drafts'" class="text-center text-gray-500">
+        No drafts. Choose "Save as draft" when you create a listing to finish it later.
+    </Box>
+    <Box v-else-if="stats.drafts" class="text-center text-gray-500">
+        Nothing is live yet.
+        <Link :href="route('dashboard', { tab: 'drafts' })" class="text-brand-600 dark:text-brand-300">Finish and publish your drafts</Link>.
+    </Box>
     <Box v-else class="text-center text-gray-500">
         You haven't listed any properties yet.
         <Link :href="route('listing.create')" class="text-brand-600 dark:text-brand-300">Create your first listing</Link>.
@@ -138,6 +143,7 @@
 
 <script setup>
     import { Head, Link, router } from '@inertiajs/vue3'
+    import { computed } from 'vue'
     import ListingAddress from '@/Components/ListingAddress.vue'
     import ListingBadges from '@/Components/ListingBadges.vue'
     import ListingUtil from '@/Components/ListingUtil.vue'
@@ -145,12 +151,20 @@
     import Box from '@/Components/UI/Box.vue'
     import Pagination from '@/Components/UI/Pagination.vue'
 
-    defineProps({
+    const props = defineProps({
         stats: Object,
+        // 'live', 'drafts' or 'deleted'
+        tab: String,
         showDeleted: Boolean,
         // A Laravel paginator of the current user's listings.
         listings: Object,
     })
+
+    const tabs = computed(() => [
+        { key: 'live', label: 'Live', count: props.stats.live, href: route('dashboard') },
+        { key: 'drafts', label: 'Drafts', count: props.stats.drafts, href: route('dashboard', { tab: 'drafts' }) },
+        { key: 'deleted', label: 'Deleted', count: props.stats.deleted, href: route('dashboard', { tab: 'deleted' }) },
+    ])
 
     const formatDate = (value) => new Date(value).toLocaleDateString('en-MY', {
         day: 'numeric',

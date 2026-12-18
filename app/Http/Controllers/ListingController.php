@@ -77,7 +77,7 @@ class ListingController extends Controller
         // Show the new listing, with a nudge towards the next step.
         return redirect()->route('listing.show', $listing)->with('success', $publish
             ? 'Listing was published! Add some photos to make it stand out.'
-            : 'Draft saved. Only you can see it: add photos, then publish when it is ready.');
+            : 'Draft saved. Only you can see it: add photos, then publish when it is ready. Find it again under My listings → Drafts.');
     }
 
     /**

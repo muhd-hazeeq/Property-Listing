@@ -6,8 +6,8 @@ use App\Enums\ListingType;
 use Illuminate\Http\Request;
 
 /**
- * "My listings": the logged-in user's own listings plus a few totals.
- * With ?deleted=1 it shows the user's soft-deleted listings instead.
+ * "My listings": the logged-in user's own listings plus a few totals, in
+ * three tabs: live (the default), ?tab=drafts and ?tab=deleted.
  *
  * Everything is queried through $request->user()->listings(), so another
  * user's listings can never appear here, whatever is in the URL.
@@ -17,19 +17,26 @@ class DashboardController extends Controller
     public function __invoke(Request $request)
     {
         $listings = $request->user()->listings();
-        $showDeleted = $request->boolean('deleted');
+
+        // ?deleted=1 is the older link to the Deleted tab; it still works.
+        $tab = $request->boolean('deleted') ? 'deleted' : $request->query('tab');
+        $tab = in_array($tab, ['drafts', 'deleted'], true) ? $tab : 'live';
 
         // Soft-deleted rows are excluded from queries automatically;
         // onlyTrashed() asks for just those instead.
-        $query = $showDeleted
-            ? (clone $listings)->onlyTrashed()->latest('deleted_at')
-            : (clone $listings)->latest();
+        $query = match ($tab) {
+            'deleted' => (clone $listings)->onlyTrashed()->latest('deleted_at'),
+            'drafts' => (clone $listings)->whereNull('published_at')->latest(),
+            'live' => (clone $listings)->published()->latest('published_at'),
+        };
 
         return inertia('Dashboard', [
-            'showDeleted' => $showDeleted,
+            'tab' => $tab,
+            'showDeleted' => $tab === 'deleted',
             'stats' => [
                 'listings' => (clone $listings)->count(),
                 'drafts' => (clone $listings)->whereNull('published_at')->count(),
+                'live' => (clone $listings)->published()->count(),
                 'without_images' => (clone $listings)->doesntHave('images')->count(),
                 // Sale prices and monthly rents are kept apart: adding them
                 // together would give a meaningless number.
