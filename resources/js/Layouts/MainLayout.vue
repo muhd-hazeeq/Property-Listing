@@ -11,14 +11,14 @@
                         :key="link.route"
                         :href="route(link.route)"
                         class="text-sm font-medium"
-                        :class="{ 'text-brand-600 dark:text-brand-300': route().current(link.route) }"
+                        :class="{ 'text-brand-600 dark:text-brand-300 underline decoration-accent-400 decoration-2 underline-offset-8': route().current(link.route) }"
                         :aria-current="route().current(link.route) ? 'page' : undefined"
                     >
                         {{ link.label }}
                     </Link>
                 </div>
                 <div v-if="user" class="flex items-center gap-4">
-                    <Link :href="route('dashboard')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300': route().current('dashboard') }">My listings</Link>
+                    <Link :href="route('dashboard')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300 underline decoration-accent-400 decoration-2 underline-offset-8': route().current('dashboard') }">My listings</Link>
                     <Link :href="route('profile.edit')" class="text-sm text-gray-500 dark:text-gray-400" title="Profile">{{ user.name }}</Link>
                     <Link :href="route('listing.create')" class="btn-primary">+ New Listing</Link>
                     <Link :href="route('logout')" method="post" as="button" class="text-sm text-gray-500 dark:text-gray-400">Log out</Link>

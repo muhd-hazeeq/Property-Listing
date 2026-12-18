@@ -60,7 +60,7 @@
                 </div>
             </div>
             <div class="flex gap-2">
-                <button type="submit" class="rounded-md border border-brand-600 p-2 font-medium text-brand-700 dark:text-brand-300">Apply filters</button>
+                <button type="submit" class="rounded-md border border-brand-600 p-2 font-medium text-brand-700 dark:border-brand-300 dark:text-brand-300">Apply filters</button>
                 <button v-if="hasFilters" type="button" class="p-2 text-sm text-gray-500 dark:text-gray-400" @click="clear">
                     Clear all
                 </button>

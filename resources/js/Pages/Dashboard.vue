@@ -31,14 +31,14 @@
         <Link
             :href="route('dashboard')"
             class="pb-2 -mb-px border-b-2"
-            :class="!showDeleted ? 'border-brand-600 text-brand-600 dark:text-brand-300' : 'border-transparent text-gray-500'"
+            :class="!showDeleted ? 'border-accent-400 text-brand-600 dark:text-brand-300' : 'border-transparent text-gray-500'"
         >
             Active ({{ stats.listings }})
         </Link>
         <Link
             :href="route('dashboard', { deleted: 1 })"
             class="pb-2 -mb-px border-b-2"
-            :class="showDeleted ? 'border-brand-600 text-brand-600 dark:text-brand-300' : 'border-transparent text-gray-500'"
+            :class="showDeleted ? 'border-accent-400 text-brand-600 dark:text-brand-300' : 'border-transparent text-gray-500'"
         >
             Deleted ({{ stats.deleted }})
         </Link>

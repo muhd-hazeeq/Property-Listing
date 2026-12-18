@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\ListingType;
 use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -33,12 +32,11 @@ class DatabaseSeeder extends Seeder
             'email' => 'agent@example.com',
         ]);
 
-        // About two in three listings are for sale, the rest for rent. The
-        // closure runs once per listing, so each gets its own coin toss.
-        $saleOrRent = fn () => ['listing_type' => fake()->boolean(65) ? ListingType::Sale : ListingType::Rent];
-
-        Listing::factory(12)->for($demo, 'owner')->state($saleOrRent)->create();
-        Listing::factory(12)->for($other, 'owner')->state($saleOrRent)->create();
-        Listing::factory(20)->for($agent, 'owner')->state($saleOrRent)->create();
+        // Fixed numbers rather than random, so every demo account always
+        // has both kinds and the dashboard shows both totals.
+        foreach ([[$demo, 8, 4], [$other, 7, 5], [$agent, 13, 7]] as [$owner, $forSale, $forRent]) {
+            Listing::factory($forSale)->forSale()->for($owner, 'owner')->create();
+            Listing::factory($forRent)->forRent()->for($owner, 'owner')->create();
+        }
     }
 }

@@ -15,7 +15,11 @@
     @apply text-sm text-red-500 dark:text-red-400
   }
 
+  /* Navy with white text; amber with navy text in dark mode, where a navy
+     button would barely stand out from the dark page (like the logo:
+     amber on navy). */
   .btn-primary {
     @apply bg-brand-600 hover:bg-brand-500 text-white font-medium p-2 rounded-md
+      dark:bg-accent-400 dark:hover:bg-accent-300 dark:text-brand-950
   }
 }

@@ -33,6 +33,6 @@ createInertiaApp({
             .mount(el);
     },
     progress: {
-        color: '#0D9488', // brand-600 (teal)
+        color: '#F2A541', // accent-400, the logo's amber
     },
 });

@@ -15,7 +15,7 @@
                             :key="type.value"
                             class="flex-1 cursor-pointer rounded-md border p-2 text-center font-medium"
                             :class="form.listing_type === type.value
-                                ? 'border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300'
+                                ? 'border-brand-600 bg-brand-50 text-brand-700 dark:border-accent-400 dark:bg-accent-400/10 dark:text-accent-300'
                                 : 'border-gray-300 text-gray-500 dark:border-gray-600'"
                         >
                             <input v-model="form.listing_type" type="radio" :value="type.value" class="sr-only" />
