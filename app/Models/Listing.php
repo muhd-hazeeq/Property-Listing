@@ -52,7 +52,9 @@ class Listing extends Model
             ->when($number('area_to'), fn ($q, $value) => $q->where('area', '<=', $value))
             ->when(
                 is_string($filters['city'] ?? null) ? trim($filters['city']) : null,
-                fn ($q, $city) => $q->where('city', 'like', '%'.$city.'%'),
+                // whereLike() is case-insensitive on every database (it uses
+                // ILIKE on PostgreSQL, where plain LIKE is case-sensitive).
+                fn ($q, $city) => $q->whereLike('city', '%'.$city.'%'),
             );
     }
 
