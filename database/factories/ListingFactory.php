@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Listing>
+ * @extends Factory<Listing>
  */
 class ListingFactory extends Factory
 {
@@ -21,15 +22,14 @@ class ListingFactory extends Factory
             // Creates an owner automatically unless one is given, e.g.
             // Listing::factory()->for($user, 'owner')->create().
             'user_id' => User::factory(),
-            'beds' => fake()->numberBetween(1,7),
-            'baths' => fake()->numberBetween(1,7),
+            'beds' => fake()->numberBetween(1, 7),
+            'baths' => fake()->numberBetween(1, 7),
             'area' => fake()->numberBetween(30, 400),
             'city' => fake()->city(),
             'code' => fake()->postcode(),
             'street' => fake()->streetName(),
-            'street_nr' => fake()->numberBetween(10,30),
-            'price' => fake()->numberBetween(50000,2000000)
-
+            'street_nr' => fake()->numberBetween(10, 30),
+            'price' => fake()->numberBetween(50000, 2000000),
         ];
     }
 }
