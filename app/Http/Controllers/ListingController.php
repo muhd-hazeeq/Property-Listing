@@ -15,7 +15,7 @@ class ListingController extends Controller
     public function index(Request $request)
     {
         $filters = $request->only([
-            'type', 'property_type', 'state',
+            'q', 'sort', 'type', 'property_type', 'state',
             'price_from', 'price_to', 'beds', 'baths', 'area_from', 'area_to', 'city',
         ]);
 
@@ -27,9 +27,9 @@ class ListingController extends Controller
                 'filters' => (object) $filters,
                 'listings' => Listing::query()
                     ->filter($filters)
+                    ->search($filters['q'] ?? null)
+                    ->sortBy($filters['sort'] ?? null)
                     ->with('images')
-                    ->latest()
-                    ->orderByDesc('id')
                     ->paginate(9)
                     // Keep the filters in the page links (?city=X&page=2).
                     ->withQueryString()

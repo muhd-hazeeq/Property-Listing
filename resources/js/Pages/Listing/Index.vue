@@ -44,7 +44,10 @@
         </Box>
     </div>
     <Box v-else class="text-center text-gray-500">
-        No listings match these filters.
+        No listings match
+        <template v-if="filters.q">"{{ filters.q }}"</template>
+        <template v-else>these filters</template>.
+        Try fewer words or clear some filters.
     </Box>
 
     <Pagination :links="listings.links" class="mt-6" />

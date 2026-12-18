@@ -1,7 +1,20 @@
 <template>
     <form @submit.prevent="search" class="mb-6 flex flex-col gap-3">
+        <div class="flex gap-2">
+            <input
+                v-model="form.q"
+                type="search"
+                maxlength="100"
+                placeholder="Search by area, street, postcode or keyword, e.g. bangsar condo"
+                class="input flex-1"
+                aria-label="Keyword search"
+            />
+            <button type="submit" class="btn-primary px-5">Search</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
         <!-- Buy / Rent / All: changing it searches straight away. -->
-        <div class="flex gap-1 self-start rounded-lg bg-gray-200/70 p-1 dark:bg-gray-800" role="group" aria-label="Listing type">
+        <div class="flex gap-1 rounded-lg bg-gray-200/70 p-1 dark:bg-gray-800" role="group" aria-label="Listing type">
             <button
                 v-for="tab in typeTabs"
                 :key="tab.value"
@@ -15,6 +28,15 @@
             >
                 {{ tab.label }}
             </button>
+        </div>
+
+        <!-- Changing the order searches straight away too. -->
+        <label class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+            Sort by
+            <select v-model="form.sort" class="input w-auto py-1.5" @change="search">
+                <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+            </select>
+        </label>
         </div>
 
         <div class="flex flex-wrap items-end gap-3">
@@ -65,9 +87,9 @@
                 </div>
             </div>
             <div class="flex gap-2">
-                <button type="submit" class="btn-primary">Search</button>
+                <button type="submit" class="rounded-md border border-brand-600 p-2 font-medium text-brand-700 dark:text-brand-300">Apply filters</button>
                 <button v-if="hasFilters" type="button" class="p-2 text-sm text-gray-500 dark:text-gray-400" @click="clear">
-                    Clear
+                    Clear all
                 </button>
             </div>
         </div>
@@ -91,7 +113,16 @@
         { value: 'rent', label: 'Rent' },
     ]
 
-    const keys = ['type', 'property_type', 'state', 'city', 'price_from', 'price_to', 'beds', 'baths', 'area_from', 'area_to']
+    // The values must match Listing::SORTS in PHP. '' is the default,
+    // newest first, and is left out of the URL.
+    const sortOptions = [
+        { value: '', label: 'Newest' },
+        { value: 'price_asc', label: 'Price: low to high' },
+        { value: 'price_desc', label: 'Price: high to low' },
+        { value: 'area_desc', label: 'Largest first' },
+    ]
+
+    const keys = ['q', 'sort', 'type', 'property_type', 'state', 'city', 'price_from', 'price_to', 'beds', 'baths', 'area_from', 'area_to']
 
     // Start from whatever is in the URL, so a shared or refreshed link
     // shows the same search.

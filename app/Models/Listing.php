@@ -86,6 +86,56 @@ class Listing extends Model
             );
     }
 
+    /**
+     * Keyword search, e.g. ?q=bangsar condo. Every word must appear in at
+     * least one of the title, description, street, town, postcode, property
+     * type or state (stored as e.g. 'condominium', 'kuala_lumpur'), so more
+     * words narrow the results, the way search boxes usually behave.
+     */
+    #[Scope]
+    protected function search(Builder $query, mixed $keywords): void
+    {
+        if (! is_string($keywords)) {
+            return;
+        }
+
+        // % and _ are LIKE wildcards; they mean nothing in a property search,
+        // so they are removed rather than allowed to match everything.
+        $words = preg_split('/\s+/', trim(str_replace(['%', '_'], ' ', mb_substr($keywords, 0, 100))), -1, PREG_SPLIT_NO_EMPTY);
+
+        foreach (array_slice($words, 0, 6) as $word) {
+            // The inner where() wraps the ORs in brackets:
+            // ... AND (title LIKE ? OR description LIKE ? OR ...) AND (...)
+            $query->where(function (Builder $q) use ($word) {
+                foreach (['title', 'description', 'street', 'city', 'code', 'property_type', 'state'] as $column) {
+                    $q->orWhereLike($column, '%'.$word.'%');
+                }
+            });
+        }
+    }
+
+    /**
+     * The sort options on the index page. Keys are what appears in the URL
+     * (?sort=price_asc); anything else falls back to newest first.
+     */
+    public const SORTS = [
+        'newest' => ['created_at', 'desc'],
+        'price_asc' => ['price', 'asc'],
+        'price_desc' => ['price', 'desc'],
+        'area_desc' => ['area', 'desc'],
+    ];
+
+    #[Scope]
+    protected function sortBy(Builder $query, mixed $sort): void
+    {
+        [$column, $direction] = self::SORTS[is_string($sort) ? $sort : ''] ?? self::SORTS['newest'];
+
+        $query->orderBy($column, $direction)
+            // A tie-breaker: without it, listings with the same price can
+            // swap between pages and appear twice or not at all.
+            ->orderByDesc('id');
+    }
+
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
