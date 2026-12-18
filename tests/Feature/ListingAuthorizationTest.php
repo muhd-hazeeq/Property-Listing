@@ -35,7 +35,7 @@ class ListingAuthorizationTest extends TestCase
     {
         $listing = Listing::factory()->create();
 
-        $this->get(route('listing.index'))->assertOk();
+        $this->get(route('listing.sale'))->assertOk();
         $this->get(route('listing.show', $listing))->assertOk();
     }
 
@@ -60,7 +60,8 @@ class ListingAuthorizationTest extends TestCase
         $this->actingAs($user)
             // A user_id sent in the form must be ignored.
             ->post(route('listing.store'), $this->validData(['user_id' => $someoneElse->id]))
-            ->assertRedirect(route('listing.index'));
+            // After publishing, the owner lands on the new listing's page.
+            ->assertRedirect(route('listing.show', Listing::sole()));
 
         $this->assertDatabaseHas('listings', ['city' => 'Skudai', 'user_id' => $user->id]);
     }
@@ -74,7 +75,7 @@ class ListingAuthorizationTest extends TestCase
 
         $this->actingAs($owner)
             ->put(route('listing.update', $listing), $this->validData(['price' => 999000]))
-            ->assertRedirect(route('listing.index'));
+            ->assertRedirect(route('listing.show', $listing));
         $this->assertSame(999000, $listing->fresh()->price);
 
         $this->actingAs($owner)->delete(route('listing.destroy', $listing));
@@ -104,7 +105,7 @@ class ListingAuthorizationTest extends TestCase
 
         // Newest first, so the other user's listing comes first.
         $this->actingAs($user)
-            ->get(route('listing.index'))
+            ->get(route('listing.sale'))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Listing/Index')
                 ->has('listings.data', 2)

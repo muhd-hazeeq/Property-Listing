@@ -76,28 +76,26 @@ class ListingFactory extends Factory
     public function definition(): array
     {
         $type = fake()->randomElement(PropertyType::cases());
-        $listingType = fake()->boolean(70) ? ListingType::Sale : ListingType::Rent;
         [$town, $postcode, $state, $pricePerSqft] = fake()->randomElement(self::LOCATIONS);
         [$minBeds, $maxBeds, $minArea, $maxArea] = self::SIZES[$type->value];
 
         $beds = fake()->numberBetween($minBeds, $maxBeds);
         $area = fake()->numberBetween($minArea / 10, $maxArea / 10) * 10;
 
-        // Sale: price per sq ft ±25%, rounded to RM 1,000. Rent: roughly
-        // 0.35% of the sale value per month, rounded to RM 50.
-        $value = $area * $pricePerSqft * fake()->randomFloat(2, 0.75, 1.25);
-        $price = $listingType === ListingType::Sale
-            ? (int) round($value, -3)
-            : (int) max(100, round($value * 0.0035 / 50) * 50);
+        $priceFactor = fake()->randomFloat(2, 0.75, 1.25);
 
         return [
             // Creates an owner automatically unless one is given, e.g.
             // Listing::factory()->for($user, 'owner')->create().
             'user_id' => User::factory(),
-            'listing_type' => $listingType,
+            // For sale unless a test or the seeder says otherwise (forRent()),
+            // so tests always know which page (/buy or /rent) a listing is on.
+            'listing_type' => ListingType::Sale,
             'property_type' => $type,
             'title' => $this->title($type, $beds, $town),
-            'description' => $this->description($type, $listingType, $town),
+            // A closure receives the final attributes, so the description and
+            // price fit the listing type even when forRent() overrides it.
+            'description' => fn (array $attributes) => $this->description($type, $this->typeOf($attributes), $town),
             'beds' => $beds,
             'baths' => max(1, $beds - fake()->numberBetween(0, 1)),
             'area' => $area,
@@ -109,8 +107,26 @@ class ListingFactory extends Factory
             'code' => $postcode,
             'city' => $town,
             'state' => $state,
-            'price' => $price,
+            // Sale: price per sq ft ±25%, rounded to RM 1,000. Rent: roughly
+            // 0.35% of that value per month, rounded to RM 50.
+            'price' => function (array $attributes) use ($pricePerSqft, $priceFactor) {
+                $value = $attributes['area'] * $pricePerSqft * $priceFactor;
+
+                return $this->typeOf($attributes) === ListingType::Sale
+                    ? (int) round($value, -3)
+                    : (int) max(100, round($value * 0.0035 / 50) * 50);
+            },
         ];
+    }
+
+    /**
+     * listing_type may be the enum (default) or a string ('rent') from a test.
+     */
+    private function typeOf(array $attributes): ListingType
+    {
+        $type = $attributes['listing_type'];
+
+        return $type instanceof ListingType ? $type : ListingType::from($type);
     }
 
     public function forSale(): static

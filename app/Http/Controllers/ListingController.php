@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ListingType;
 use App\Http\Requests\ListingRequest;
 use App\Models\Listing;
 use Illuminate\Http\Request;
@@ -12,20 +13,25 @@ class ListingController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index(Request $request, string $listingType)
     {
+        // From the route (/buy or /rent), never from the query string.
+        $type = ListingType::from($listingType);
+
         $filters = $request->only([
-            'q', 'sort', 'type', 'property_type', 'state',
+            'q', 'sort', 'property_type', 'state',
             'price_from', 'price_to', 'beds', 'baths', 'area_from', 'area_to', 'city',
         ]);
 
         return inertia(
             'Listing/Index',
             [
+                'listingType' => $type->value,
                 // Sent back so the filter form shows what is in the URL.
                 // (object) so "no filters" is sent as {} rather than [].
                 'filters' => (object) $filters,
                 'listings' => Listing::query()
+                    ->where('listing_type', $type)
                     ->filter($filters)
                     ->search($filters['q'] ?? null)
                     ->sortBy($filters['sort'] ?? null)
@@ -55,9 +61,11 @@ class ListingController extends Controller
     {
         // ListingRequest has already checked permission and validated input.
         // Creating through the relationship sets user_id to the logged-in user.
-        $request->user()->listings()->create($request->validated());
+        $listing = $request->user()->listings()->create($request->validated());
 
-        return redirect()->route('listing.index')->with('success', 'Listing was created!');
+        // Show the new listing, with a nudge towards the next step.
+        return redirect()->route('listing.show', $listing)
+            ->with('success', 'Listing was published! Add some photos to make it stand out.');
     }
 
     /**
@@ -95,7 +103,7 @@ class ListingController extends Controller
     {
         $listing->update($request->validated());
 
-        return redirect()->route('listing.index')->with('success', 'Listing was updated!');
+        return redirect()->route('listing.show', $listing)->with('success', 'Listing was updated!');
     }
 
     /**

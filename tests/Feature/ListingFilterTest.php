@@ -17,7 +17,7 @@ class ListingFilterTest extends TestCase
      */
     private function citiesFor(array $query): array
     {
-        $listings = $this->get(route('listing.index', $query))
+        $listings = $this->get(route('listing.sale', $query))
             ->assertOk()
             ->inertiaProps('listings.data');
 
@@ -94,14 +94,14 @@ class ListingFilterTest extends TestCase
     {
         Listing::factory(20)->create();
 
-        $this->get(route('listing.index'))
+        $this->get(route('listing.sale'))
             ->assertInertia(fn (Assert $page) => $page
                 ->has('listings.data', 9)
                 ->where('listings.total', 20)
                 ->where('listings.last_page', 3)
             );
 
-        $this->get(route('listing.index', ['page' => 3]))
+        $this->get(route('listing.sale', ['page' => 3]))
             ->assertInertia(fn (Assert $page) => $page->has('listings.data', 2));
     }
 
@@ -109,7 +109,7 @@ class ListingFilterTest extends TestCase
     {
         Listing::factory(12)->create(['city' => 'Penang', 'beds' => 3]);
 
-        $this->get(route('listing.index', ['city' => 'Penang', 'beds' => 3]))
+        $this->get(route('listing.sale', ['city' => 'Penang', 'beds' => 3]))
             ->assertInertia(fn (Assert $page) => $page
                 ->where('filters.city', 'Penang')
                 ->where('filters.beds', '3')
@@ -119,13 +119,46 @@ class ListingFilterTest extends TestCase
             );
     }
 
-    public function test_it_filters_by_sale_or_rent(): void
+    public function test_buy_and_rent_are_separate_pages(): void
     {
         Listing::factory()->forSale()->create(['city' => 'Ipoh']);
         Listing::factory()->forRent()->create(['city' => 'Kuching']);
 
-        $this->assertSame(['Ipoh'], $this->citiesFor(['type' => 'sale']));
-        $this->assertSame(['Kuching'], $this->citiesFor(['type' => 'rent']));
+        $this->get(route('listing.sale'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Listing/Index')
+                ->where('listingType', 'sale')
+                ->has('listings.data', 1)
+                ->where('listings.data.0.city', 'Ipoh')
+            );
+
+        $this->get(route('listing.rent'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('listingType', 'rent')
+                ->has('listings.data', 1)
+                ->where('listings.data.0.city', 'Kuching')
+            );
+    }
+
+    public function test_the_type_comes_from_the_page_not_the_query_string(): void
+    {
+        Listing::factory()->forRent()->create(['city' => 'Kuching']);
+
+        // An old-style ?type=rent on the Buy page doesn't change what it shows.
+        $this->assertSame([], $this->citiesFor(['type' => 'rent']));
+    }
+
+    public function test_filters_work_on_the_rent_page_too(): void
+    {
+        Listing::factory()->forRent()->create(['city' => 'Kuching', 'price' => 1500]);
+        Listing::factory()->forRent()->create(['city' => 'Miri', 'price' => 4000]);
+
+        $cities = array_column(
+            $this->get(route('listing.rent', ['price_to' => 2000]))->inertiaProps('listings.data'),
+            'city',
+        );
+
+        $this->assertSame(['Kuching'], $cities);
     }
 
     public function test_it_filters_by_property_type_and_state(): void
@@ -143,6 +176,6 @@ class ListingFilterTest extends TestCase
     {
         Listing::factory()->create(['city' => 'Ipoh']);
 
-        $this->assertSame(['Ipoh'], $this->citiesFor(['type' => 'auction', 'state' => 'mars', 'property_type' => ['x']]));
+        $this->assertSame(['Ipoh'], $this->citiesFor(['state' => 'mars', 'property_type' => ['x']]));
     }
 }

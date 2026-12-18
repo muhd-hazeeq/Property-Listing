@@ -20,7 +20,7 @@ class ListingPagesTest extends TestCase
     {
         $listing = Listing::factory()->create(['city' => 'Ipoh']);
 
-        $this->get(route('listing.index'))
+        $this->get(route('listing.sale'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Listing/Index')

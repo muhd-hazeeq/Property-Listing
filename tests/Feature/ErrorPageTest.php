@@ -52,9 +52,9 @@ class ErrorPageTest extends TestCase
         // in tests, so throw the exception Laravel would throw.
         $this->app['router']->post('/expired', fn () => abort(419))->middleware('web');
 
-        $this->from('/listing')
+        $this->from('/buy')
             ->post('/expired')
-            ->assertRedirect('/listing')
+            ->assertRedirect('/buy')
             ->assertSessionHas('error', 'The page expired. Please try again.');
     }
 }

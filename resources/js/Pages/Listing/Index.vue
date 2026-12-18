@@ -1,13 +1,9 @@
 <template>
     <Head :title="heading" />
     <h1 class="mb-1 text-2xl font-bold">{{ heading }}</h1>
-    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">Homes across Malaysia, from KL condos to Penang terraces.</p>
+    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">{{ intro }}</p>
 
-    <ListingFilters :filters="filters" />
-
-    <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
-        {{ listings.total }} {{ listings.total === 1 ? 'listing' : 'listings' }} found
-    </p>
+    <ListingFilters :filters="filters" :listing-type="listingType" :total="listings.total" />
 
     <div v-if="listings.data.length" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <Box v-for="listing in listings.data" :key="listing.id" class="flex flex-col">
@@ -68,10 +64,15 @@
         // A Laravel paginator: { data: [...], links: [...], total, ... }
         listings: Object,
         filters: Object,
+        // 'sale' (/buy) or 'rent' (/rent)
+        listingType: String,
     })
 
-    const heading = computed(() => ({
-        sale: 'Property for sale in Malaysia',
-        rent: 'Property for rent in Malaysia',
-    })[props.filters.type] ?? 'Property for sale and rent in Malaysia')
+    const heading = computed(() => props.listingType === 'rent'
+        ? 'Property for rent in Malaysia'
+        : 'Property for sale in Malaysia')
+
+    const intro = computed(() => props.listingType === 'rent'
+        ? 'From city condos to family homes, with rent shown per month.'
+        : 'Homes across Malaysia, from KL condos to Penang terraces.')
 </script>

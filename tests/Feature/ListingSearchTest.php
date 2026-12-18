@@ -15,7 +15,7 @@ class ListingSearchTest extends TestCase
      */
     private function titlesFor(array $query): array
     {
-        $listings = $this->get(route('listing.index', $query))
+        $listings = $this->get(route('listing.sale', $query))
             ->assertOk()
             ->inertiaProps('listings.data');
 
@@ -138,8 +138,8 @@ class ListingSearchTest extends TestCase
         // order stable, so pages 1 and 2 together show each one once.
         $ids = Listing::factory(12)->create(['price' => 300000])->pluck('id')->sort()->values();
 
-        $page1 = $this->get(route('listing.index', ['sort' => 'price_asc']))->inertiaProps('listings.data');
-        $page2 = $this->get(route('listing.index', ['sort' => 'price_asc', 'page' => 2]))->inertiaProps('listings.data');
+        $page1 = $this->get(route('listing.sale', ['sort' => 'price_asc']))->inertiaProps('listings.data');
+        $page2 = $this->get(route('listing.sale', ['sort' => 'price_asc', 'page' => 2]))->inertiaProps('listings.data');
 
         $seen = collect([...$page1, ...$page2])->pluck('id')->sort()->values();
         $this->assertEquals($ids, $seen);
@@ -149,7 +149,7 @@ class ListingSearchTest extends TestCase
     {
         Listing::factory(12)->create(['title' => 'Cosy condo']);
 
-        $links = $this->get(route('listing.index', ['q' => 'condo', 'sort' => 'price_asc']))
+        $links = $this->get(route('listing.sale', ['q' => 'condo', 'sort' => 'price_asc']))
             ->inertiaProps('listings.links');
 
         $page2 = collect($links)->firstWhere('label', '2')['url'];

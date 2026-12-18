@@ -3,11 +3,19 @@
         <div class="container mx-auto">
             <nav class="p-4 flex items-center justify-between">
                 <div class="flex items-center gap-6">
-                    <Link :href="route('listing.index')" class="text-xl" aria-label="ProperLy home">
+                    <Link :href="route('listing.sale')" class="text-xl" aria-label="ProperLy home">
                         <AppLogo />
                     </Link>
-                    <Link :href="route('listing.index', { type: 'sale' })" class="hidden sm:inline text-sm font-medium">Buy</Link>
-                    <Link :href="route('listing.index', { type: 'rent' })" class="hidden sm:inline text-sm font-medium">Rent</Link>
+                    <Link
+                        v-for="link in browseLinks"
+                        :key="link.route"
+                        :href="route(link.route)"
+                        class="text-sm font-medium"
+                        :class="{ 'text-brand-600 dark:text-brand-300': route().current(link.route) }"
+                        :aria-current="route().current(link.route) ? 'page' : undefined"
+                    >
+                        {{ link.label }}
+                    </Link>
                 </div>
                 <div v-if="user" class="flex items-center gap-4">
                     <Link :href="route('dashboard')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300': route().current('dashboard') }">My listings</Link>
@@ -39,4 +47,10 @@
     import FlashMessages from '@/Components/UI/FlashMessages.vue'
     const page = usePage()
     const user = computed(() => page.props.auth.user)
+
+    // Buying and renting are separate sections of the site.
+    const browseLinks = [
+        { route: 'listing.sale', label: 'Buy' },
+        { route: 'listing.rent', label: 'Rent' },
+    ]
 </script>

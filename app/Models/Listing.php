@@ -54,7 +54,8 @@ class Listing extends Model
      *
      * Values come straight from the query string, so anything that isn't a
      * number or a known option (or is empty) is ignored instead of causing
-     * an error. "type" is sale/rent (?type=rent), the others match columns.
+     * an error. (Sale or rent isn't a filter: /buy and /rent are separate
+     * pages, see ListingController::index().)
      */
     #[Scope]
     protected function filter(Builder $query, array $filters): void
@@ -69,7 +70,6 @@ class Listing extends Model
             : null;
 
         $query
-            ->when($option('type', ListingType::class), fn ($q, $value) => $q->where('listing_type', $value))
             ->when($option('property_type', PropertyType::class), fn ($q, $value) => $q->where('property_type', $value))
             ->when($option('state', MalaysianState::class), fn ($q, $value) => $q->where('state', $value))
             ->when($number('price_from'), fn ($q, $value) => $q->where('price', '>=', $value))

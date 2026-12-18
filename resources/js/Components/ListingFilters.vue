@@ -12,33 +12,6 @@
             <button type="submit" class="btn-primary px-5">Search</button>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Buy / Rent / All: changing it searches straight away. -->
-        <div class="flex gap-1 rounded-lg bg-gray-200/70 p-1 dark:bg-gray-800" role="group" aria-label="Listing type">
-            <button
-                v-for="tab in typeTabs"
-                :key="tab.value"
-                type="button"
-                class="rounded-md px-4 py-1.5 text-sm font-medium"
-                :class="form.type === tab.value
-                    ? 'bg-white text-brand-700 shadow-sm dark:bg-gray-900 dark:text-brand-300'
-                    : 'text-gray-600 dark:text-gray-400'"
-                :aria-pressed="form.type === tab.value"
-                @click="form.type = tab.value; search()"
-            >
-                {{ tab.label }}
-            </button>
-        </div>
-
-        <!-- Changing the order searches straight away too. -->
-        <label class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-            Sort by
-            <select v-model="form.sort" class="input w-auto py-1.5" @change="search">
-                <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-            </select>
-        </label>
-        </div>
-
         <div class="flex flex-wrap items-end gap-3">
             <div>
                 <label class="label" for="filter-city">Town / city</label>
@@ -59,7 +32,7 @@
                 </select>
             </div>
             <div>
-                <label class="label">{{ form.type === 'rent' ? 'Rent / month (RM)' : 'Price (RM)' }}</label>
+                <label class="label">{{ listingType === 'rent' ? 'Rent / month (RM)' : 'Price (RM)' }}</label>
                 <div class="flex gap-1">
                     <input v-model="form.price_from" type="number" min="0" placeholder="Min" class="input w-28" aria-label="Minimum price" />
                     <input v-model="form.price_to" type="number" min="0" placeholder="Max" class="input w-28" aria-label="Maximum price" />
@@ -93,6 +66,19 @@
                 </button>
             </div>
         </div>
+
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                {{ total }} {{ total === 1 ? 'listing' : 'listings' }} found
+            </p>
+            <!-- Changing the order searches straight away. -->
+            <label class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                Sort by
+                <select v-model="form.sort" class="input w-auto py-1.5" @change="search">
+                    <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+                </select>
+            </label>
+        </div>
     </form>
 </template>
 
@@ -103,26 +89,24 @@
 
     const props = defineProps({
         filters: Object,
+        // 'sale' or 'rent': which page (/buy or /rent) the filters search.
+        listingType: String,
+        // Number of matching listings, shown next to the sort menu.
+        total: Number,
     })
 
     const { options } = useListingOptions()
-
-    const typeTabs = [
-        { value: '', label: 'All' },
-        { value: 'sale', label: 'Buy' },
-        { value: 'rent', label: 'Rent' },
-    ]
 
     // The values must match Listing::SORTS in PHP. '' is the default,
     // newest first, and is left out of the URL.
     const sortOptions = [
         { value: '', label: 'Newest' },
-        { value: 'price_asc', label: 'Price: low to high' },
-        { value: 'price_desc', label: 'Price: high to low' },
+        { value: 'price_asc', label: props.listingType === 'rent' ? 'Rent: low to high' : 'Price: low to high' },
+        { value: 'price_desc', label: props.listingType === 'rent' ? 'Rent: high to low' : 'Price: high to low' },
         { value: 'area_desc', label: 'Largest first' },
     ]
 
-    const keys = ['q', 'sort', 'type', 'property_type', 'state', 'city', 'price_from', 'price_to', 'beds', 'baths', 'area_from', 'area_to']
+    const keys = ['q', 'sort', 'property_type', 'state', 'city', 'price_from', 'price_to', 'beds', 'baths', 'area_from', 'area_to']
 
     // Start from whatever is in the URL, so a shared or refreshed link
     // shows the same search.
@@ -130,7 +114,7 @@
 
     const hasFilters = computed(() => keys.some((key) => props.filters[key]))
 
-    const visit = (query) => router.get(route('listing.index'), query, {
+    const visit = (query) => router.get(route(props.listingType === 'rent' ? 'listing.rent' : 'listing.sale'), query, {
         // Keep the form's state and the scroll position; only the
         // listings and the URL change.
         preserveState: true,

@@ -37,7 +37,7 @@ class ListingSoftDeleteTest extends TestCase
     {
         $this->listing->delete();
 
-        $this->get(route('listing.index'))
+        $this->get(route('listing.sale'))
             ->assertInertia(fn (Assert $page) => $page->has('listings.data', 0));
         $this->get(route('listing.show', $this->listing))->assertNotFound();
         $this->actingAs($this->owner)->get(route('listing.edit', $this->listing))->assertNotFound();
