@@ -1,9 +1,12 @@
 <template>
     <Head :title="listing.title" />
-    <div class="mb-4">
-        <ListingBadges :listing="listing" class="mb-2" />
-        <h1 class="text-2xl font-bold">{{ listing.title }}</h1>
-        <ListingAddress :listing="listing" class="text-gray-500" />
+    <div class="mb-4 flex items-start justify-between gap-4">
+        <div>
+            <ListingBadges :listing="listing" class="mb-2" />
+            <h1 class="text-2xl font-bold">{{ listing.title }}</h1>
+            <ListingAddress :listing="listing" class="text-gray-500" />
+        </div>
+        <FavouriteButton :listing="listing" class="shrink-0 border border-gray-200 dark:border-gray-700" />
     </div>
     <div class="flex flex-col-reverse md:grid md:grid-cols-12 gap-4">
         <div class="md:col-span-7 flex flex-col gap-4">
@@ -67,6 +70,7 @@
     import { computed, ref } from 'vue'
     import ListingAddress from '@/Components/ListingAddress.vue'
     import EnquiryBox from '@/Components/EnquiryBox.vue'
+    import FavouriteButton from '@/Components/FavouriteButton.vue'
     import ListingBadges from '@/Components/ListingBadges.vue'
     import ListingUtil from '@/Components/ListingUtil.vue'
     import Price from '@/Components/Price.vue'

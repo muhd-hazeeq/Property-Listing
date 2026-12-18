@@ -53,6 +53,12 @@ class ListingPolicy
         return $user->id !== $listing->user_id && ! $listing->trashed();
     }
 
+    // Saving to favourites: anyone logged in, except the owner.
+    public function favourite(User $user, Listing $listing): bool
+    {
+        return $user->id !== $listing->user_id;
+    }
+
     public function forceDelete(User $user, Listing $listing): bool
     {
         return $user->id === $listing->user_id;

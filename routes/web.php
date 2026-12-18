@@ -3,6 +3,7 @@
 use App\Enums\ListingType;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnquiryController;
+use App\Http\Controllers\FavouriteController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingImageController;
 use App\Http\Controllers\ProfileController;
@@ -65,7 +66,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/listing/{listing}/contact', fn (Listing $listing) => redirect(route('listing.show', $listing).'#contact'))
         ->name('listing.contact');
 
+    // Same idea for a guest's heart button: log in, then back to the listing
+    // to save it. (Not saved automatically: a GET request shouldn't change
+    // data, and they may have changed their mind.)
+    Route::get('/listing/{listing}/sign-in', fn (Listing $listing) => redirect()->route('listing.show', $listing))
+        ->name('listing.sign-in');
+
     Route::get('/enquiries', [EnquiryController::class, 'index'])->name('enquiries.index');
+
+    // Favourites: the heart button saves (POST) or unsaves (DELETE).
+    Route::get('/saved', [FavouriteController::class, 'index'])->name('favourites.index');
+    Route::post('/listing/{listing}/favourite', [FavouriteController::class, 'store'])->name('listing.favourite.store');
+    Route::delete('/listing/{listing}/favourite', [FavouriteController::class, 'destroy'])->name('listing.favourite.destroy');
     Route::patch('/enquiries/{enquiry}', [EnquiryController::class, 'update'])->name('enquiries.update');
 });
 

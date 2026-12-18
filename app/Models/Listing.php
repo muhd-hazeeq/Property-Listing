@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
@@ -148,6 +149,24 @@ class Listing extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    // Users who saved this listing.
+    public function favouritedBy(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'favourites')->withTimestamps();
+    }
+
+    /**
+     * Adds an is_favourite true/false column: has this user saved it?
+     * One EXISTS subquery, rather than one query per listing.
+     */
+    #[Scope]
+    protected function withFavouriteFlag(Builder $query, ?User $user): void
+    {
+        if ($user) {
+            $query->withExists(['favouritedBy as is_favourite' => fn (Builder $q) => $q->whereKey($user->id)]);
+        }
     }
 
     public function enquiries(): HasMany

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ListingType;
+use App\Http\Controllers\Concerns\PresentsListings;
 use App\Http\Requests\ListingRequest;
 use App\Models\Listing;
 use Illuminate\Http\Request;
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\Gate;
 
 class ListingController extends Controller
 {
+    use PresentsListings;
+
     /**
      * Display a listing of the resource.
      */
@@ -36,6 +39,7 @@ class ListingController extends Controller
                     ->search($filters['q'] ?? null)
                     ->sortBy($filters['sort'] ?? null)
                     ->with('images')
+                    ->withFavouriteFlag($request->user())
                     ->paginate(9)
                     // Keep the filters in the page links (?city=X&page=2).
                     ->withQueryString()
@@ -76,7 +80,10 @@ class ListingController extends Controller
         return inertia(
             'Listing/Show',
             [
-                'listing' => $this->withPermissions($listing->load('images'), $request),
+                'listing' => $this->withPermissions(
+                    $listing->load('images')->loadExists(['favouritedBy as is_favourite' => fn ($q) => $q->whereKey($request->user()?->id)]),
+                    $request,
+                ),
                 // For the contact box: the owner sees how many enquiries
                 // came in, anyone else when they last sent one (if ever).
                 'enquiries' => fn () => match (true) {
@@ -159,24 +166,5 @@ class ListingController extends Controller
         $listing->forceDelete();
 
         return redirect()->back()->with('success', 'Listing was permanently deleted.');
-    }
-
-    /**
-     * Add the current user's permissions so the UI can hide buttons the user
-     * isn't allowed to use. The Policy checks above are what actually enforce
-     * the rules; this only keeps the UI in sync with them.
-     */
-    private function withPermissions(Listing $listing, Request $request): array
-    {
-        $user = $request->user();
-
-        return [
-            ...$listing->toArray(),
-            'can' => [
-                'update' => $user?->can('update', $listing) ?? false,
-                'delete' => $user?->can('delete', $listing) ?? false,
-                'enquire' => $user?->can('enquire', $listing) ?? false,
-            ],
-        ];
     }
 }

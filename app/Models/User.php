@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -31,6 +32,14 @@ class User extends Authenticatable
     public function listings(): HasMany
     {
         return $this->hasMany(Listing::class);
+    }
+
+    // Listings this user saved with the heart button. belongsToMany goes
+    // through the favourites pivot table; withTimestamps fills its
+    // created_at, so the Saved page can sort by when each was saved.
+    public function favourites(): BelongsToMany
+    {
+        return $this->belongsToMany(Listing::class, 'favourites')->withTimestamps();
     }
 
     // Enquiries this user has sent about other people's listings.

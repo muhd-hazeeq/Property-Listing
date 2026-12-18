@@ -38,6 +38,8 @@ class DashboardController extends Controller
             ],
             'listings' => $query
                 ->with('images')
+                // Adds favourited_by_count: how many people saved it.
+                ->withCount('favouritedBy')
                 ->orderByDesc('id')
                 ->paginate(10)
                 ->withQueryString(),

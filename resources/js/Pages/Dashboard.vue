@@ -76,6 +76,9 @@
                     <div class="text-xs text-gray-400">
                         <template v-if="showDeleted">Deleted {{ formatDate(listing.deleted_at) }}</template>
                         <template v-else>Listed {{ formatDate(listing.created_at) }}</template>
+                        <template v-if="listing.favourited_by_count">
+                            &middot; Saved by {{ listing.favourited_by_count }} {{ listing.favourited_by_count === 1 ? 'person' : 'people' }}
+                        </template>
                     </div>
                 </div>
 

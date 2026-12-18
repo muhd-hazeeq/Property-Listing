@@ -40,6 +40,13 @@ class DatabaseSeeder extends Seeder
             Listing::factory($forRent)->forRent()->for($owner, 'owner')->create();
         }
 
+        // Each demo account has saved a few of the others' listings.
+        foreach ([$demo, $other, $agent] as $user) {
+            $user->favourites()->attach(
+                Listing::where('user_id', '!=', $user->id)->inRandomOrder()->take(5)->pluck('id'),
+            );
+        }
+
         // Each account receives some enquiries from the other two, the
         // first two unread, so the inbox and its badge have something to show.
         foreach ([$demo, $other, $agent] as $owner) {
