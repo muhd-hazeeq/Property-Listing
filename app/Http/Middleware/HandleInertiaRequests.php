@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Enums\ListingType;
 use App\Enums\MalaysianState;
 use App\Enums\PropertyType;
+use App\Models\Enquiry;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -38,6 +39,10 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'auth' => [
                 'user' => $request->user(),
+                // A closure, so the query only runs when a page is rendered.
+                'unreadEnquiries' => fn () => $request->user()
+                    ? Enquiry::receivedBy($request->user())->unread()->count()
+                    : 0,
             ],
             // Set with redirect()->with('success', '...') or ->with('error', '...').
             // Flashed session data lasts for exactly one following request.

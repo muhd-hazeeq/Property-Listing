@@ -44,6 +44,15 @@ class ListingPolicy
         return $user->id === $listing->user_id;
     }
 
+    /**
+     * Sending an enquiry: any logged-in user except the owner, and only
+     * about a listing that is live (not soft-deleted).
+     */
+    public function enquire(User $user, Listing $listing): bool
+    {
+        return $user->id !== $listing->user_id && ! $listing->trashed();
+    }
+
     public function forceDelete(User $user, Listing $listing): bool
     {
         return $user->id === $listing->user_id;

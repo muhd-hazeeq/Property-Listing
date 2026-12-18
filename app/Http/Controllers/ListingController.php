@@ -77,6 +77,20 @@ class ListingController extends Controller
             'Listing/Show',
             [
                 'listing' => $this->withPermissions($listing->load('images'), $request),
+                // For the contact box: the owner sees how many enquiries
+                // came in, anyone else when they last sent one (if ever).
+                'enquiries' => fn () => match (true) {
+                    $request->user()?->id === $listing->user_id => [
+                        'received' => $listing->enquiries()->count(),
+                    ],
+                    $request->user() !== null => [
+                        'lastSentAt' => $listing->enquiries()
+                            ->where('sender_id', $request->user()->id)
+                            ->latest()
+                            ->value('created_at'),
+                    ],
+                    default => null,
+                },
             ]
         );
     }
@@ -161,6 +175,7 @@ class ListingController extends Controller
             'can' => [
                 'update' => $user?->can('update', $listing) ?? false,
                 'delete' => $user?->can('delete', $listing) ?? false,
+                'enquire' => $user?->can('enquire', $listing) ?? false,
             ],
         ];
     }

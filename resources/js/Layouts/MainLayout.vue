@@ -19,6 +19,14 @@
                 </div>
                 <div v-if="user" class="flex items-center gap-4">
                     <Link :href="route('dashboard')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300 underline decoration-accent-400 decoration-2 underline-offset-8': route().current('dashboard') }">My listings</Link>
+                    <Link :href="route('enquiries.index')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300 underline decoration-accent-400 decoration-2 underline-offset-8': route().current('enquiries.index') }">
+                        Enquiries
+                        <span
+                            v-if="unreadEnquiries"
+                            class="ml-0.5 rounded-full bg-accent-400 px-1.5 py-0.5 text-xs font-semibold text-brand-950"
+                            :aria-label="`${unreadEnquiries} unread`"
+                        >{{ unreadEnquiries }}</span>
+                    </Link>
                     <Link :href="route('profile.edit')" class="text-sm text-gray-500 dark:text-gray-400" title="Profile">{{ user.name }}</Link>
                     <Link :href="route('listing.create')" class="btn-primary">+ New Listing</Link>
                     <Link :href="route('logout')" method="post" as="button" class="text-sm text-gray-500 dark:text-gray-400">Log out</Link>
@@ -47,6 +55,7 @@
     import FlashMessages from '@/Components/UI/FlashMessages.vue'
     const page = usePage()
     const user = computed(() => page.props.auth.user)
+    const unreadEnquiries = computed(() => page.props.auth.unreadEnquiries)
 
     // Buying and renting are separate sections of the site.
     const browseLinks = [

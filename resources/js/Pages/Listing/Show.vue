@@ -57,12 +57,7 @@
                 </div>
             </Box>
 
-            <Box>
-                <template #header>
-                    Offer
-                </template>
-                    Make an offer
-            </Box>
+            <EnquiryBox :listing="listing" :enquiries="enquiries" />
         </div>
     </div>
 </template>
@@ -71,12 +66,14 @@
     import { Head, Link } from '@inertiajs/vue3'
     import { computed, ref } from 'vue'
     import ListingAddress from '@/Components/ListingAddress.vue'
+    import EnquiryBox from '@/Components/EnquiryBox.vue'
     import ListingBadges from '@/Components/ListingBadges.vue'
     import ListingUtil from '@/Components/ListingUtil.vue'
     import Price from '@/Components/Price.vue'
     import Box from '../../Components/UI/Box.vue'
     const props = defineProps({
-        listing: Object
+        listing: Object,
+        enquiries: Object,
     });
 
     // Which photo is shown large; starts on the cover (the first photo).

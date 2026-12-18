@@ -2,9 +2,11 @@
 
 use App\Enums\ListingType;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingImageController;
 use App\Http\Controllers\ProfileController;
+use App\Models\Listing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +52,22 @@ Route::middleware('auth')->group(function () {
 
 Route::resource('listing', ListingController::class)
     ->only(['show']);
+
+// Enquiries. Sending is limited per user (see AppServiceProvider).
+Route::middleware('auth')->group(function () {
+    Route::post('/listing/{listing}/enquiry', [EnquiryController::class, 'store'])
+        ->name('listing.enquiry.store')
+        ->middleware('throttle:enquiries');
+
+    // The "Log in to contact the owner" button points here. The auth
+    // middleware sends guests to log in first, then back to this URL, which
+    // returns them to the listing's contact form.
+    Route::get('/listing/{listing}/contact', fn (Listing $listing) => redirect(route('listing.show', $listing).'#contact'))
+        ->name('listing.contact');
+
+    Route::get('/enquiries', [EnquiryController::class, 'index'])->name('enquiries.index');
+    Route::patch('/enquiries/{enquiry}', [EnquiryController::class, 'update'])->name('enquiries.update');
+});
 
 // Save a new photo order (the first photo is the cover). Declared before the
 // resource so "order" isn't read as an {image} id.

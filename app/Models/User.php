@@ -33,6 +33,12 @@ class User extends Authenticatable
         return $this->hasMany(Listing::class);
     }
 
+    // Enquiries this user has sent about other people's listings.
+    public function sentEnquiries(): HasMany
+    {
+        return $this->hasMany(Enquiry::class, 'sender_id');
+    }
+
     /**
      * Get the attributes that should be cast.
      *

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Enquiry;
 use App\Models\Listing;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -37,6 +38,18 @@ class DatabaseSeeder extends Seeder
         foreach ([[$demo, 8, 4], [$other, 7, 5], [$agent, 13, 7]] as [$owner, $forSale, $forRent]) {
             Listing::factory($forSale)->forSale()->for($owner, 'owner')->create();
             Listing::factory($forRent)->forRent()->for($owner, 'owner')->create();
+        }
+
+        // Each account receives some enquiries from the other two, the
+        // first two unread, so the inbox and its badge have something to show.
+        foreach ([$demo, $other, $agent] as $owner) {
+            $senders = collect([$demo, $other, $agent])->reject(fn ($user) => $user->is($owner))->values();
+
+            $owner->listings()->inRandomOrder()->take(4)->get()->each(function ($listing, $index) use ($senders) {
+                $enquiry = Enquiry::factory()->for($listing)->for($senders[$index % 2], 'sender');
+
+                ($index < 2 ? $enquiry : $enquiry->read())->create(['created_at' => now()->subDays(4 - $index)]);
+            });
         }
     }
 }

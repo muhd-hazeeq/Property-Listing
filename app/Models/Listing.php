@@ -150,6 +150,11 @@ class Listing extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    public function enquiries(): HasMany
+    {
+        return $this->hasMany(Enquiry::class);
+    }
+
     // Always in the owner's chosen order: the first photo is the cover.
     public function images(): HasMany
     {
