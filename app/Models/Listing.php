@@ -150,8 +150,9 @@ class Listing extends Model
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    // Always in the owner's chosen order: the first photo is the cover.
     public function images(): HasMany
     {
-        return $this->hasMany(ListingImage::class);
+        return $this->hasMany(ListingImage::class)->orderBy('position')->orderBy('id');
     }
 }

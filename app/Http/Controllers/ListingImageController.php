@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\GenerateImageVariants;
 use App\Models\Listing;
 use App\Models\ListingImage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 /**
  * Manage the images of one listing. Adding or removing images counts as
@@ -45,14 +48,47 @@ class ListingImageController extends Controller
 
         $files = $request->file('images');
 
-        foreach ($files as $file) {
+        // New photos go after the existing ones, so the cover stays the same.
+        $next = ($listing->images()->max('position') ?? -1) + 1;
+
+        foreach ($files as $index => $file) {
             // store() gives each file a random unique name, so uploads can't
             // overwrite each other or reuse a user-chosen filename.
             $path = $file->store("listings/{$listing->id}", 'public');
-            $listing->images()->create(['path' => $path]);
+            $image = $listing->images()->create(['path' => $path, 'position' => $next + $index]);
+
+            // Resize in the background (the queue worker), not in this request.
+            GenerateImageVariants::dispatch($image);
         }
 
         return back()->with('success', count($files) === 1 ? 'Image was uploaded!' : count($files).' images were uploaded!');
+    }
+
+    /**
+     * Save a new photo order. The page sends every photo id of the listing,
+     * first one = cover photo.
+     */
+    public function reorder(Request $request, Listing $listing)
+    {
+        Gate::authorize('update', $listing);
+
+        $ids = $listing->images()->pluck('id');
+
+        $validated = $request->validate([
+            // Exactly this listing's photos, each once: no ids from another
+            // listing, none left out, no duplicates.
+            'order' => ['required', 'array', 'size:'.$ids->count()],
+            'order.*' => ['integer', 'distinct', Rule::in($ids)],
+        ]);
+
+        // One transaction: either every position is saved or none is.
+        DB::transaction(function () use ($listing, $validated) {
+            foreach ($validated['order'] as $position => $id) {
+                $listing->images()->whereKey($id)->update(['position' => $position]);
+            }
+        });
+
+        return back()->with('success', 'Photo order was saved!');
     }
 
     public function destroy(Listing $listing, ListingImage $image)

@@ -44,35 +44,95 @@
 
         <Box>
             <template #header>
-                Current images ({{ listing.images.length }})
+                Photos ({{ photos.length }})
             </template>
-            <div v-if="listing.images.length" class="mt-2 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                <div v-for="image in listing.images" :key="image.id" class="flex flex-col gap-2">
-                    <img :src="image.src" alt="" class="w-full aspect-[4/3] object-cover rounded-md" />
-                    <Link
-                        :href="route('listing.image.destroy', [listing.id, image.id])"
-                        method="delete"
-                        as="button"
-                        preserve-scroll
-                        class="text-sm text-red-600 dark:text-red-400 self-start"
-                    >
-                        Delete
-                    </Link>
-                </div>
-            </div>
-            <div v-else class="mt-2 text-gray-500">No images yet.</div>
+            <p v-if="photos.length > 1" class="text-sm text-gray-500 dark:text-gray-400">
+                The first photo is the cover, shown on listing cards. Use the arrows to change the order.
+            </p>
+            <ol v-if="photos.length" class="mt-2 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <li v-for="(image, index) in photos" :key="image.id" class="flex flex-col gap-2">
+                    <div class="relative">
+                        <img :src="image.card_src" :alt="`Photo ${index + 1}`" class="w-full aspect-[4/3] object-cover rounded-md" />
+                        <span
+                            v-if="index === 0"
+                            class="absolute left-2 top-2 rounded bg-accent-400 px-2 py-0.5 text-xs font-semibold text-brand-950"
+                        >
+                            Cover
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-1 text-sm">
+                        <button
+                            type="button"
+                            class="rounded border border-gray-300 px-2 disabled:opacity-30 dark:border-gray-600"
+                            :disabled="index === 0 || saving"
+                            :aria-label="`Move photo ${index + 1} earlier`"
+                            @click="move(index, index - 1)"
+                        >&larr;</button>
+                        <button
+                            type="button"
+                            class="rounded border border-gray-300 px-2 disabled:opacity-30 dark:border-gray-600"
+                            :disabled="index === photos.length - 1 || saving"
+                            :aria-label="`Move photo ${index + 1} later`"
+                            @click="move(index, index + 1)"
+                        >&rarr;</button>
+                        <button
+                            v-if="index > 0"
+                            type="button"
+                            class="ml-1 text-brand-600 disabled:opacity-50 dark:text-brand-300"
+                            :disabled="saving"
+                            @click="move(index, 0)"
+                        >Make cover</button>
+                        <Link
+                            :href="route('listing.image.destroy', [listing.id, image.id])"
+                            method="delete"
+                            as="button"
+                            preserve-scroll
+                            class="ml-auto text-red-600 dark:text-red-400"
+                        >
+                            Delete
+                        </Link>
+                    </div>
+                </li>
+            </ol>
+            <div v-else class="mt-2 text-gray-500">No photos yet.</div>
         </Box>
     </div>
 </template>
 
 <script setup>
-    import { Link, useForm } from '@inertiajs/vue3'
-    import { computed, ref } from 'vue'
+    import { Link, router, useForm } from '@inertiajs/vue3'
+    import { computed, ref, watch } from 'vue'
     import Box from '@/Components/UI/Box.vue'
 
     const props = defineProps({
         listing: Object,
     })
+
+    // A local copy of the photo list, so a move shows instantly; it's
+    // replaced by the server's list whenever the page props change.
+    const photos = ref([...props.listing.images])
+    watch(() => props.listing.images, (images) => { photos.value = [...images] })
+
+    const saving = ref(false)
+
+    // Move one photo to a new place and save the whole order.
+    const move = (from, to) => {
+        const previous = [...photos.value]
+        const [photo] = photos.value.splice(from, 1)
+        photos.value.splice(to, 0, photo)
+
+        router.put(
+            route('listing.image.reorder', props.listing.id),
+            { order: photos.value.map((image) => image.id) },
+            {
+                preserveScroll: true,
+                onStart: () => { saving.value = true },
+                onFinish: () => { saving.value = false },
+                // If saving failed, put the photos back as they were.
+                onError: () => { photos.value = previous },
+            },
+        )
+    }
 
     const fileInput = ref(null)
     const form = useForm({

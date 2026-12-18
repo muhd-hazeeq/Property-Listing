@@ -8,14 +8,26 @@
     <div class="flex flex-col-reverse md:grid md:grid-cols-12 gap-4">
         <div class="md:col-span-7 flex flex-col gap-4">
         <Box v-if="listing.images.length">
-            <div class="grid grid-cols-2 gap-2">
+            <a :href="current.src" target="_blank" rel="noopener" title="Open the full-size photo">
                 <img
-                    v-for="image in listing.images"
-                    :key="image.id"
-                    :src="image.src"
-                    alt=""
-                    class="w-full aspect-[4/3] object-cover rounded-md"
+                    :src="current.large_src"
+                    :alt="`${listing.title}, photo ${selected + 1} of ${listing.images.length}`"
+                    class="w-full aspect-[4/3] object-cover rounded-md bg-gray-100 dark:bg-gray-800"
                 />
+            </a>
+            <div v-if="listing.images.length > 1" class="mt-2 grid grid-cols-5 gap-2">
+                <button
+                    v-for="(image, index) in listing.images"
+                    :key="image.id"
+                    type="button"
+                    class="rounded-md ring-offset-2 dark:ring-offset-gray-800"
+                    :class="index === selected ? 'ring-2 ring-brand-600 dark:ring-accent-400' : 'opacity-70 hover:opacity-100'"
+                    :aria-label="`Show photo ${index + 1}`"
+                    :aria-current="index === selected"
+                    @click="selected = index"
+                >
+                    <img :src="image.card_src" alt="" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-md" />
+                </button>
             </div>
             <Link v-if="listing.can.update" :href="route('listing.image.create', listing.id)" class="mt-2 inline-block text-sm text-brand-600 dark:text-brand-300">
                 Manage images
@@ -57,7 +69,7 @@
 
 <script setup>
     import { Head, Link } from '@inertiajs/vue3'
-    import { computed } from 'vue'
+    import { computed, ref } from 'vue'
     import ListingAddress from '@/Components/ListingAddress.vue'
     import ListingBadges from '@/Components/ListingBadges.vue'
     import ListingUtil from '@/Components/ListingUtil.vue'
@@ -66,6 +78,10 @@
     const props = defineProps({
         listing: Object
     });
+
+    // Which photo is shown large; starts on the cover (the first photo).
+    const selected = ref(0)
+    const current = computed(() => props.listing.images[selected.value])
 
     // Price per square foot is how Malaysian buyers compare sale prices.
     const pricePerSqft = computed(() => props.listing.listing_type === 'sale' && props.listing.area

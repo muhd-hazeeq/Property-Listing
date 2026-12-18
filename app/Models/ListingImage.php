@@ -9,17 +9,29 @@ use Illuminate\Support\Facades\Storage;
 
 class ListingImage extends Model
 {
-    protected $fillable = ['path'];
+    protected $fillable = ['path', 'position', 'card_path', 'large_path'];
 
-    // Adds "src" (the public URL) whenever an image is sent to the frontend.
-    protected $appends = ['src'];
+    // URLs sent to the frontend with every image:
+    // src = the original upload, card_src = a small copy for listing cards
+    // and thumbnails, large_src = a big copy for the listing page.
+    protected $appends = ['src', 'card_src', 'large_src'];
+
+    // The storage paths are internal; the frontend only needs the URLs.
+    protected $hidden = ['path', 'card_path', 'large_path'];
+
+    protected function casts(): array
+    {
+        return ['position' => 'integer'];
+    }
 
     protected static function booted(): void
     {
-        // Whenever an image row is deleted through Eloquent, remove its file
+        // Whenever an image row is deleted through Eloquent, remove its files
         // too, so the disk doesn't fill up with orphaned uploads.
         static::deleted(function (ListingImage $image) {
-            Storage::disk('public')->delete($image->path);
+            Storage::disk('public')->delete(array_filter([
+                $image->path, $image->card_path, $image->large_path,
+            ]));
         });
     }
 
@@ -30,6 +42,23 @@ class ListingImage extends Model
 
     protected function src(): Attribute
     {
-        return Attribute::get(fn () => Storage::disk('public')->url($this->path));
+        return Attribute::get(fn () => $this->url($this->path));
+    }
+
+    // Until the copies have been made (or if making them failed), the
+    // original is used, so a photo is never missing.
+    protected function cardSrc(): Attribute
+    {
+        return Attribute::get(fn () => $this->url($this->card_path ?? $this->path));
+    }
+
+    protected function largeSrc(): Attribute
+    {
+        return Attribute::get(fn () => $this->url($this->large_path ?? $this->path));
+    }
+
+    private function url(string $path): string
+    {
+        return Storage::disk('public')->url($path);
     }
 }

@@ -51,6 +51,12 @@ Route::middleware('auth')->group(function () {
 Route::resource('listing', ListingController::class)
     ->only(['show']);
 
+// Save a new photo order (the first photo is the cover). Declared before the
+// resource so "order" isn't read as an {image} id.
+Route::put('/listing/{listing}/image/order', [ListingImageController::class, 'reorder'])
+    ->name('listing.image.reorder')
+    ->middleware('auth');
+
 // Nested resource: /listing/{listing}/image/... scoped() makes Laravel check
 // that the {image} in the URL really belongs to that {listing} (404 if not).
 Route::resource('listing.image', ListingImageController::class)

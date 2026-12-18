@@ -54,8 +54,9 @@
                 >
                     <img
                         v-if="listing.images.length"
-                        :src="listing.images[0].src"
-                        alt=""
+                        :src="listing.images[0].card_src"
+                        :alt="listing.title"
+                        loading="lazy"
                         class="w-full sm:w-32 aspect-[4/3] object-cover rounded-md"
                     />
                     <div

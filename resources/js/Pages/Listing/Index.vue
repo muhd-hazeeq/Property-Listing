@@ -10,8 +10,9 @@
             <Link :href="route('listing.show', listing.id)" class="flex-1">
                 <img
                     v-if="listing.images.length"
-                    :src="listing.images[0].src"
-                    alt=""
+                    :src="listing.images[0].card_src"
+                    :alt="listing.title"
+                    loading="lazy"
                     class="mb-2 w-full aspect-[4/3] object-cover rounded-md"
                 />
                 <div
