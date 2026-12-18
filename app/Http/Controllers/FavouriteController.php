@@ -20,6 +20,9 @@ class FavouriteController extends Controller
     {
         return inertia('Favourite/Index', [
             'listings' => $request->user()->favourites()
+                // A saved listing that its owner turned back into a draft
+                // is hidden until it is published again.
+                ->published()
                 ->with('images')
                 ->orderByPivot('created_at', 'desc')
                 ->orderByDesc('listings.id')

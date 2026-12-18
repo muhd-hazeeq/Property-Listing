@@ -34,6 +34,7 @@ class ListingController extends Controller
                 // (object) so "no filters" is sent as {} rather than [].
                 'filters' => (object) $filters,
                 'listings' => Listing::query()
+                    ->published()
                     ->where('listing_type', $type)
                     ->filter($filters)
                     ->search($filters['q'] ?? null)
@@ -65,11 +66,18 @@ class ListingController extends Controller
     {
         // ListingRequest has already checked permission and validated input.
         // Creating through the relationship sets user_id to the logged-in user.
-        $listing = $request->user()->listings()->create($request->validated());
+        $listing = $request->user()->listings()->make($request->validated());
+
+        // The form has "Publish listing" and "Save as draft" buttons.
+        // published_at isn't fillable, so it can only be set here.
+        $publish = $request->boolean('publish', true);
+        $listing->published_at = $publish ? now() : null;
+        $listing->save();
 
         // Show the new listing, with a nudge towards the next step.
-        return redirect()->route('listing.show', $listing)
-            ->with('success', 'Listing was published! Add some photos to make it stand out.');
+        return redirect()->route('listing.show', $listing)->with('success', $publish
+            ? 'Listing was published! Add some photos to make it stand out.'
+            : 'Draft saved. Only you can see it: add photos, then publish when it is ready.');
     }
 
     /**
@@ -77,6 +85,10 @@ class ListingController extends Controller
      */
     public function show(Request $request, Listing $listing)
     {
+        // A draft looks like it doesn't exist (404) to anyone but its
+        // owner, rather than "forbidden", which would reveal that it does.
+        abort_unless(Gate::allows('view', $listing), 404);
+
         return inertia(
             'Listing/Show',
             [

@@ -6,7 +6,7 @@
         <Link :href="route('listing.create')" class="btn-primary">+ New Listing</Link>
     </div>
 
-    <div class="mb-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="mb-6 grid grid-cols-2 lg:grid-cols-5 gap-4">
         <Box>
             <template #header>Listings</template>
             <div class="text-2xl font-bold">{{ stats.listings }}</div>
@@ -18,6 +18,10 @@
         <Box>
             <template #header>For rent, per month</template>
             <Price :price="stats.monthly_rent" class="text-2xl font-bold" />
+        </Box>
+        <Box>
+            <template #header>Drafts</template>
+            <div class="text-2xl font-bold">{{ stats.drafts }}</div>
         </Box>
         <Box>
             <template #header>Without photos</template>
@@ -75,7 +79,11 @@
                     <ListingAddress :listing="listing" short class="text-sm text-gray-500" />
                     <div class="text-xs text-gray-400">
                         <template v-if="showDeleted">Deleted {{ formatDate(listing.deleted_at) }}</template>
-                        <template v-else>Listed {{ formatDate(listing.created_at) }}</template>
+                        <template v-else-if="!listing.published_at">
+                            <span class="rounded bg-accent-100 px-1.5 py-0.5 font-semibold text-accent-800 dark:bg-accent-900/40 dark:text-accent-300">Draft</span>
+                            only visible to you
+                        </template>
+                        <template v-else>Listed {{ formatDate(listing.published_at) }}</template>
                         <template v-if="listing.favourited_by_count">
                             &middot; Saved by {{ listing.favourited_by_count }} {{ listing.favourited_by_count === 1 ? 'person' : 'people' }}
                         </template>
@@ -91,6 +99,16 @@
                     </button>
                 </div>
                 <div v-else class="flex flex-wrap gap-4 text-sm">
+                    <Link
+                        v-if="!listing.published_at"
+                        :href="route('listing.publish', listing.id)"
+                        method="post"
+                        as="button"
+                        preserve-scroll
+                        class="font-semibold text-brand-600 dark:text-accent-300"
+                    >
+                        Publish
+                    </Link>
                     <Link :href="route('listing.show', listing.id)">View</Link>
                     <Link :href="route('listing.edit', listing.id)">Edit</Link>
                     <Link :href="route('listing.image.create', listing.id)">Images ({{ listing.images.length }})</Link>

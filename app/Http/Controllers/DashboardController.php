@@ -29,6 +29,7 @@ class DashboardController extends Controller
             'showDeleted' => $showDeleted,
             'stats' => [
                 'listings' => (clone $listings)->count(),
+                'drafts' => (clone $listings)->whereNull('published_at')->count(),
                 'without_images' => (clone $listings)->doesntHave('images')->count(),
                 // Sale prices and monthly rents are kept apart: adding them
                 // together would give a meaningless number.

@@ -19,9 +19,10 @@ class ListingPolicy
         return true;
     }
 
+    // Live listings are public; a draft only to its owner.
     public function view(?User $user, Listing $listing): bool
     {
-        return true;
+        return $listing->isPublished() || $user?->id === $listing->user_id;
     }
 
     public function create(User $user): bool
@@ -46,17 +47,18 @@ class ListingPolicy
 
     /**
      * Sending an enquiry: any logged-in user except the owner, and only
-     * about a listing that is live (not soft-deleted).
+     * about a listing that is live (published, not soft-deleted).
      */
     public function enquire(User $user, Listing $listing): bool
     {
-        return $user->id !== $listing->user_id && ! $listing->trashed();
+        return $user->id !== $listing->user_id && $listing->isPublished() && ! $listing->trashed();
     }
 
-    // Saving to favourites: anyone logged in, except the owner.
+    // Saving to favourites: anyone logged in, except the owner, and only
+    // live listings.
     public function favourite(User $user, Listing $listing): bool
     {
-        return $user->id !== $listing->user_id;
+        return $user->id !== $listing->user_id && $listing->isPublished();
     }
 
     public function forceDelete(User $user, Listing $listing): bool

@@ -35,6 +35,7 @@ class Listing extends Model
             'listing_type' => ListingType::class,
             'property_type' => PropertyType::class,
             'state' => MalaysianState::class,
+            'published_at' => 'datetime',
         ];
     }
 
@@ -58,6 +59,20 @@ class Listing extends Model
      * an error. (Sale or rent isn't a filter: /buy and /rent are separate
      * pages, see ListingController::index().)
      */
+    public function isPublished(): bool
+    {
+        return $this->published_at !== null;
+    }
+
+    /**
+     * Only live listings, not drafts: what the public pages show.
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->whereNotNull('listings.published_at');
+    }
+
     #[Scope]
     protected function filter(Builder $query, array $filters): void
     {
@@ -129,7 +144,8 @@ class Listing extends Model
      * (?sort=price_asc); anything else falls back to newest first.
      */
     public const SORTS = [
-        'newest' => ['created_at', 'desc'],
+        // By when it went live, so a draft published today counts as new.
+        'newest' => ['published_at', 'desc'],
         'price_asc' => ['price', 'asc'],
         'price_desc' => ['price', 'desc'],
         'area_desc' => ['area', 'desc'],

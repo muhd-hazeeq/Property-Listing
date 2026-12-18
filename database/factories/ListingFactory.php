@@ -88,6 +88,9 @@ class ListingFactory extends Factory
             // Creates an owner automatically unless one is given, e.g.
             // Listing::factory()->for($user, 'owner')->create().
             'user_id' => User::factory(),
+            // Live, not a draft (see draft()). Follows created_at when a test
+            // sets that, so "newest first" tests keep working.
+            'published_at' => fn (array $attributes) => $attributes['created_at'] ?? now(),
             // For sale unless a test or the seeder says otherwise (forRent()),
             // so tests always know which page (/buy or /rent) a listing is on.
             'listing_type' => ListingType::Sale,
@@ -132,6 +135,12 @@ class ListingFactory extends Factory
     public function forSale(): static
     {
         return $this->state(fn () => ['listing_type' => ListingType::Sale]);
+    }
+
+    // Not published yet: only the owner can see it.
+    public function draft(): static
+    {
+        return $this->state(fn () => ['published_at' => null]);
     }
 
     public function forRent(): static

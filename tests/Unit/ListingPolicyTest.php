@@ -6,12 +6,14 @@ use App\Models\Listing;
 use App\Models\User;
 use App\Policies\ListingPolicy;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 /**
  * A unit test: it checks ListingPolicy on its own, with plain model objects
- * that are never saved, so it needs no database or HTTP request and runs in
- * milliseconds. The feature tests check the same rules end to end.
+ * that are never saved, so it makes no database queries or HTTP requests.
+ * It boots Laravel (Tests\TestCase) only because setting a date on a model
+ * asks the database layer for its date format. The feature tests check the
+ * same rules end to end.
  */
 class ListingPolicyTest extends TestCase
 {
@@ -32,21 +34,41 @@ class ListingPolicyTest extends TestCase
         return $user;
     }
 
-    private function listingOwnedBy(int $userId): Listing
+    // A live (published) listing unless $published is false.
+    private function listingOwnedBy(int $userId, bool $published = true): Listing
     {
         $listing = new Listing;
         $listing->user_id = $userId;
+        $listing->published_at = $published ? now() : null;
 
         return $listing;
     }
 
-    public function test_anyone_including_guests_can_view_listings(): void
+    public function test_anyone_including_guests_can_view_live_listings(): void
     {
         $listing = $this->listingOwnedBy(1);
 
         $this->assertTrue($this->policy->viewAny(null));
         $this->assertTrue($this->policy->view(null, $listing));
         $this->assertTrue($this->policy->view($this->user(2), $listing));
+    }
+
+    public function test_only_the_owner_can_view_a_draft(): void
+    {
+        $draft = $this->listingOwnedBy(1, published: false);
+
+        $this->assertTrue($this->policy->view($this->user(1), $draft));
+        $this->assertFalse($this->policy->view($this->user(2), $draft));
+        $this->assertFalse($this->policy->view(null, $draft));
+    }
+
+    public function test_drafts_cannot_be_saved_or_enquired_about(): void
+    {
+        $draft = $this->listingOwnedBy(1, published: false);
+
+        $this->assertFalse($this->policy->favourite($this->user(2), $draft));
+        $this->assertFalse($this->policy->enquire($this->user(2), $draft));
+        $this->assertTrue($this->policy->favourite($this->user(2), $this->listingOwnedBy(1)));
     }
 
     public function test_any_user_can_create_a_listing(): void

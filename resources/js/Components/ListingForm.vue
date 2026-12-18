@@ -110,8 +110,18 @@
             <div v-if="form.errors.price" class="input-error">{{ form.errors.price }}</div>
         </Box>
 
-        <div>
+        <div class="flex flex-wrap items-center gap-4">
             <button type="submit" class="btn-primary" :disabled="form.processing">{{ submitLabel }}</button>
+            <!-- Only on the create page, which passes draft-label. -->
+            <button
+                v-if="draftLabel"
+                type="button"
+                class="rounded-md border border-brand-600 p-2 font-medium text-brand-700 disabled:opacity-50 dark:border-brand-300 dark:text-brand-300"
+                :disabled="form.processing"
+                @click="$emit('draft')"
+            >
+                {{ draftLabel }}
+            </button>
         </div>
     </form>
 </template>
@@ -124,9 +134,10 @@
         // An Inertia useForm() object, created by the page.
         form: Object,
         submitLabel: String,
+        draftLabel: String,
     })
 
-    defineEmits(['submit'])
+    defineEmits(['submit', 'draft'])
 
     const { options } = useListingOptions()
 </script>

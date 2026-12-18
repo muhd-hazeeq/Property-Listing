@@ -1,5 +1,24 @@
 <template>
     <Head :title="listing.title" />
+    <!-- Owner only: a draft banner with Publish, or Unpublish for a live one. -->
+    <div
+        v-if="listing.can.update && !listing.published_at"
+        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-accent-300 bg-accent-50 p-4 text-sm text-accent-900 dark:border-accent-700 dark:bg-accent-900/30 dark:text-accent-100"
+    >
+        <div>
+            <strong>This is a draft.</strong> Only you can see it.
+            <span v-if="!listing.images.length">Add some photos before you publish.</span>
+        </div>
+        <Link :href="route('listing.publish', listing.id)" method="post" as="button" preserve-scroll class="btn-primary">
+            Publish
+        </Link>
+    </div>
+    <div v-else-if="listing.can.update" class="mb-2 text-right text-sm">
+        <Link :href="route('listing.unpublish', listing.id)" method="delete" as="button" preserve-scroll class="text-gray-500 dark:text-gray-400">
+            Unpublish (back to draft)
+        </Link>
+    </div>
+
     <div class="mb-4 flex items-start justify-between gap-4">
         <div>
             <ListingBadges :listing="listing" class="mb-2" />

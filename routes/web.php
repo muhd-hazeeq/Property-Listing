@@ -6,6 +6,7 @@ use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\FavouriteController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingImageController;
+use App\Http\Controllers\ListingPublicationController;
 use App\Http\Controllers\ProfileController;
 use App\Models\Listing;
 use Illuminate\Http\Request;
@@ -73,6 +74,10 @@ Route::middleware('auth')->group(function () {
         ->name('listing.sign-in');
 
     Route::get('/enquiries', [EnquiryController::class, 'index'])->name('enquiries.index');
+
+    // Drafts: publish (POST) or turn back into a draft (DELETE).
+    Route::post('/listing/{listing}/publish', [ListingPublicationController::class, 'store'])->name('listing.publish');
+    Route::delete('/listing/{listing}/publish', [ListingPublicationController::class, 'destroy'])->name('listing.unpublish');
 
     // Favourites: the heart button saves (POST) or unsaves (DELETE).
     Route::get('/saved', [FavouriteController::class, 'index'])->name('favourites.index');
