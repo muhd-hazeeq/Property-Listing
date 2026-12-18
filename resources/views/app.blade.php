@@ -6,7 +6,11 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
         <meta name="description" content="ProperLy: find, list and manage property in Malaysia. Manage your property, properly.">
+        <!-- Favicons: browsers that support SVG use it, others the 32px PNG;
+             iPhones and iPads use the apple-touch-icon for home screen shortcuts. -->
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

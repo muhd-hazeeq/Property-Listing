@@ -8,8 +8,8 @@ import AppLogo from '@/Components/AppLogo.vue';
         class="flex min-h-screen flex-col items-center bg-gray-100 pt-6 sm:justify-center sm:pt-0 dark:bg-gray-900"
     >
         <div class="text-center">
-            <Link href="/" class="text-3xl" aria-label="ProperLy home">
-                <AppLogo />
+            <Link href="/" aria-label="ProperLy home">
+                <AppLogo class="h-14" />
             </Link>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Manage your property, properly.</p>
         </div>

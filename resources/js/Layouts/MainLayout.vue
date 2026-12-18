@@ -3,8 +3,8 @@
         <div class="container mx-auto">
             <nav class="p-4 flex items-center justify-between">
                 <div class="flex items-center gap-6">
-                    <Link :href="route('listing.sale')" class="text-xl" aria-label="ProperLy home">
-                        <AppLogo />
+                    <Link :href="route('listing.sale')" aria-label="ProperLy home">
+                        <AppLogo class="h-10" />
                     </Link>
                     <Link
                         v-for="link in browseLinks"
@@ -35,7 +35,7 @@
         <slot>Default</slot>
     </main>
     <footer class="container mx-auto px-4 py-8 text-center text-sm text-gray-400">
-        <AppLogo class="text-base" />
+        <AppLogo class="h-7" />
         <p class="mt-1">Manage your property, properly. &middot; Malaysia</p>
     </footer>
 </template>
