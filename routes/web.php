@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingImageController;
 use App\Http\Controllers\ProfileController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/buy');
@@ -19,6 +20,16 @@ Route::get('/buy', [ListingController::class, 'index'])
 Route::get('/rent', [ListingController::class, 'index'])
     ->defaults('listingType', ListingType::Rent->value)
     ->name('listing.rent');
+
+// /listing used to be the listings page, so old bookmarks and links point
+// here. Only GET is redirected: POST /listing still creates a listing.
+// A 301 (permanent) redirect also tells search engines the page moved.
+// The old ?type=rent filter picks the page; the other filters carry over.
+Route::get('/listing', function (Request $request) {
+    $route = $request->query('type') === ListingType::Rent->value ? 'listing.rent' : 'listing.sale';
+
+    return redirect()->route($route, $request->except('type'), 301);
+});
 
 // Writing listings requires login. These are registered before the public
 // show route so that /listing/create isn't captured by /listing/{listing}.

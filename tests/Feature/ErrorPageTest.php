@@ -46,6 +46,16 @@ class ErrorPageTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->component('Error')->where('status', 500));
     }
 
+    public function test_a_wrong_method_shows_the_404_page_when_debug_is_off(): void
+    {
+        config(['app.debug' => false]);
+
+        // The restore URL exists, but only for PUT (the Restore button).
+        $this->get('/listing/1/restore')
+            ->assertStatus(405)
+            ->assertInertia(fn (Assert $page) => $page->component('Error')->where('status', 404));
+    }
+
     public function test_an_expired_page_redirects_back_with_an_error_message(): void
     {
         // Simulate an expired CSRF token: real CSRF checking is switched off

@@ -38,10 +38,14 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             $status = $response->getStatusCode();
-            $friendly = config('app.debug') ? [403, 404] : [403, 404, 500, 503];
+            // 405 = a URL that exists only for another method (e.g. GET on a
+            // URL that only accepts a form POST). While debugging it shows
+            // Laravel's details, since it usually means a routing mistake.
+            $friendly = config('app.debug') ? [403, 404] : [403, 404, 405, 500, 503];
 
             if (in_array($status, $friendly)) {
-                return Inertia::render('Error', ['status' => $status])
+                // To a visitor, a 405 is just a page that doesn't exist.
+                return Inertia::render('Error', ['status' => $status === 405 ? 404 : $status])
                     ->toResponse($request)
                     ->setStatusCode($status);
             }
