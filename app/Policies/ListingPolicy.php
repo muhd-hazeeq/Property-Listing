@@ -38,4 +38,14 @@ class ListingPolicy
     {
         return $user->id === $listing->user_id;
     }
+
+    public function restore(User $user, Listing $listing): bool
+    {
+        return $user->id === $listing->user_id;
+    }
+
+    public function forceDelete(User $user, Listing $listing): bool
+    {
+        return $user->id === $listing->user_id;
+    }
 }

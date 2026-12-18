@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Listing extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     // user_id is deliberately not fillable: the owner is set from the
     // logged-in user, never from form input.
@@ -19,9 +20,11 @@ class Listing extends Model
 
     protected static function booted(): void
     {
-        // Delete images one by one through Eloquent so each image's file is
-        // removed from disk (a database cascade alone would only drop rows).
-        static::deleting(function (Listing $listing) {
+        // With SoftDeletes, delete() only sets deleted_at, so the images must
+        // stay (the listing can be restored). Only a permanent forceDelete()
+        // removes them, one by one through Eloquent so each file is removed
+        // from disk too (a database cascade alone would only drop rows).
+        static::forceDeleting(function (Listing $listing) {
             $listing->images->each->delete();
         });
     }

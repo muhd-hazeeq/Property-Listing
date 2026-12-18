@@ -36,8 +36,11 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            // Set with redirect()->with('success', '...') or ->with('error', '...').
+            // Flashed session data lasts for exactly one following request.
             'flash' => [
                 'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
             ],
         ];
     }

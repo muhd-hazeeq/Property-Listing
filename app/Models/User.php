@@ -20,10 +20,11 @@ class User extends Authenticatable
 
     protected static function booted(): void
     {
-        // Same idea as Listing::booted(): go through Eloquent so uploaded
-        // image files are cleaned up when an account is deleted.
+        // Deleting an account permanently deletes all its listings, including
+        // soft-deleted ones, through Eloquent so uploaded image files are
+        // cleaned up too (see Listing::booted()).
         static::deleting(function (User $user) {
-            $user->listings->each->delete();
+            $user->listings()->withTrashed()->get()->each->forceDelete();
         });
     }
 

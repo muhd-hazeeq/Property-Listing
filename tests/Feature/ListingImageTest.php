@@ -135,11 +135,22 @@ class ListingImageTest extends TestCase
         $this->assertModelExists($image);
     }
 
-    public function test_deleting_a_listing_removes_its_image_files(): void
+    public function test_soft_deleting_a_listing_keeps_its_images_for_a_restore(): void
     {
         $image = $this->uploadImage($this->listing);
 
         $this->actingAs($this->owner)->delete(route('listing.destroy', $this->listing));
+
+        $this->assertModelExists($image);
+        Storage::disk('public')->assertExists($image->path);
+    }
+
+    public function test_permanently_deleting_a_listing_removes_its_image_files(): void
+    {
+        $image = $this->uploadImage($this->listing);
+        $this->listing->delete();
+
+        $this->actingAs($this->owner)->delete(route('listing.force-destroy', $this->listing));
 
         $this->assertModelMissing($image);
         Storage::disk('public')->assertMissing($image->path);
@@ -148,6 +159,8 @@ class ListingImageTest extends TestCase
     public function test_deleting_an_account_removes_its_image_files(): void
     {
         $image = $this->uploadImage($this->listing);
+        // Even a listing that was already soft-deleted must be cleaned up.
+        $this->listing->delete();
 
         $this->owner->delete();
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\ListingRequest;
 use App\Models\Listing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -49,23 +50,11 @@ class ListingController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(ListingRequest $request)
     {
-        Gate::authorize('create', Listing::class);
-
-        $validatedData = $request->validate([
-            'beds' => 'required|integer|min:0|max:20',
-            'baths' => 'required|integer|min:0|max:20',
-            'area' => 'required|integer|min:15|max:1500',
-            'city' => 'required',
-            'code' => 'required',
-            'street' => 'required',
-            'street_nr' => 'required|integer|min:1|max:1000',
-            'price' => 'required|integer|min:1|max:20000000',
-        ]);
-
+        // ListingRequest has already checked permission and validated input.
         // Creating through the relationship sets user_id to the logged-in user.
-        $request->user()->listings()->create($validatedData);
+        $request->user()->listings()->create($request->validated());
 
         return redirect()->route('listing.index')->with('success', 'Listing was created!');
     }
@@ -101,28 +90,16 @@ class ListingController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Listing $listing)
+    public function update(ListingRequest $request, Listing $listing)
     {
-        Gate::authorize('update', $listing);
-
-        $validatedData = $request->validate([
-            'beds' => 'required|integer|min:0|max:20',
-            'baths' => 'required|integer|min:0|max:20',
-            'area' => 'required|integer|min:15|max:1500',
-            'city' => 'required',
-            'code' => 'required',
-            'street' => 'required',
-            'street_nr' => 'required|integer|min:1|max:1000',
-            'price' => 'required|integer|min:1|max:20000000',
-        ]);
-
-        $listing->update($validatedData);
+        $listing->update($request->validated());
 
         return redirect()->route('listing.index')->with('success', 'Listing was updated!');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Soft delete: the listing disappears from the site but can be restored
+     * from My listings.
      */
     public function destroy(Listing $listing)
     {
@@ -130,7 +107,35 @@ class ListingController extends Controller
 
         $listing->delete();
 
-        return redirect()->back()->with('success', 'Listing was deleted!');
+        return redirect()->back()->with('success', 'Listing was deleted. You can restore it from My listings.');
+    }
+
+    /**
+     * Undo a soft delete. The route uses withTrashed() so that a deleted
+     * listing can be found by route model binding at all.
+     */
+    public function restore(Listing $listing)
+    {
+        Gate::authorize('restore', $listing);
+        abort_unless($listing->trashed(), 404);
+
+        $listing->restore();
+
+        return redirect()->back()->with('success', 'Listing was restored!');
+    }
+
+    /**
+     * Permanently delete a listing that is already in the deleted list,
+     * together with its images.
+     */
+    public function forceDestroy(Listing $listing)
+    {
+        Gate::authorize('forceDelete', $listing);
+        abort_unless($listing->trashed(), 404);
+
+        $listing->forceDelete();
+
+        return redirect()->back()->with('success', 'Listing was permanently deleted.');
     }
 
     /**

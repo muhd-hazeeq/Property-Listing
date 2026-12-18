@@ -18,9 +18,9 @@ createInertiaApp({
         );
 
         // Every page uses MainLayout as a "persistent layout" (it stays
-        // mounted between visits), except the login/register pages, which
-        // wrap themselves in GuestLayout.
-        if (!name.startsWith('Auth/')) {
+        // mounted between visits), except the login/register pages and the
+        // Error page, which wrap themselves in GuestLayout.
+        if (!name.startsWith('Auth/') && name !== 'Error') {
             page.default.layout ??= MainLayout;
         }
 

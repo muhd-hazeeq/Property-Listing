@@ -23,10 +23,31 @@
         </Box>
     </div>
 
+    <nav class="mb-4 flex gap-4 border-b border-gray-200 dark:border-gray-700 text-sm" aria-label="Listing status">
+        <Link
+            :href="route('dashboard')"
+            class="pb-2 -mb-px border-b-2"
+            :class="!showDeleted ? 'border-indigo-600 text-indigo-600 dark:text-indigo-300' : 'border-transparent text-gray-500'"
+        >
+            Active ({{ stats.listings }})
+        </Link>
+        <Link
+            :href="route('dashboard', { deleted: 1 })"
+            class="pb-2 -mb-px border-b-2"
+            :class="showDeleted ? 'border-indigo-600 text-indigo-600 dark:text-indigo-300' : 'border-transparent text-gray-500'"
+        >
+            Deleted ({{ stats.deleted }})
+        </Link>
+    </nav>
+
     <div v-if="listings.data.length" class="flex flex-col gap-3">
-        <Box v-for="listing in listings.data" :key="listing.id">
+        <Box v-for="listing in listings.data" :key="listing.id" :class="{ 'opacity-75': showDeleted }">
             <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-                <Link :href="route('listing.show', listing.id)" class="shrink-0">
+                <component
+                    :is="showDeleted ? 'div' : Link"
+                    :href="showDeleted ? undefined : route('listing.show', listing.id)"
+                    class="shrink-0"
+                >
                     <img
                         v-if="listing.images.length"
                         :src="listing.images[0].src"
@@ -39,18 +60,27 @@
                     >
                         No image
                     </div>
-                </Link>
+                </component>
 
                 <div class="flex-1">
-                    <Link :href="route('listing.show', listing.id)">
-                        <Price :price="listing.price" class="text-xl font-bold" />
-                    </Link>
+                    <Price :price="listing.price" class="text-xl font-bold" />
                     <ListingUtil :listing="listing" />
                     <ListingAddress :listing="listing" class="text-gray-500" />
-                    <div class="text-xs text-gray-400">Listed {{ formatDate(listing.created_at) }}</div>
+                    <div class="text-xs text-gray-400">
+                        <template v-if="showDeleted">Deleted {{ formatDate(listing.deleted_at) }}</template>
+                        <template v-else>Listed {{ formatDate(listing.created_at) }}</template>
+                    </div>
                 </div>
 
-                <div class="flex flex-wrap gap-4 text-sm">
+                <div v-if="showDeleted" class="flex flex-wrap gap-4 text-sm">
+                    <Link :href="route('listing.restore', listing.id)" method="put" as="button" preserve-scroll>
+                        Restore
+                    </Link>
+                    <button type="button" class="text-red-600 dark:text-red-400" @click="forceDelete(listing)">
+                        Delete permanently
+                    </button>
+                </div>
+                <div v-else class="flex flex-wrap gap-4 text-sm">
                     <Link :href="route('listing.show', listing.id)">View</Link>
                     <Link :href="route('listing.edit', listing.id)">Edit</Link>
                     <Link :href="route('listing.image.create', listing.id)">Images ({{ listing.images.length }})</Link>
@@ -67,6 +97,9 @@
             </div>
         </Box>
     </div>
+    <Box v-else-if="showDeleted" class="text-center text-gray-500">
+        No deleted listings.
+    </Box>
     <Box v-else class="text-center text-gray-500">
         You haven't listed any properties yet.
         <Link :href="route('listing.create')" class="text-indigo-600 dark:text-indigo-300">Create your first listing</Link>.
@@ -76,7 +109,7 @@
 </template>
 
 <script setup>
-    import { Head, Link } from '@inertiajs/vue3'
+    import { Head, Link, router } from '@inertiajs/vue3'
     import ListingAddress from '@/Components/ListingAddress.vue'
     import ListingUtil from '@/Components/ListingUtil.vue'
     import Price from '@/Components/Price.vue'
@@ -85,6 +118,7 @@
 
     defineProps({
         stats: Object,
+        showDeleted: Boolean,
         // A Laravel paginator of the current user's listings.
         listings: Object,
     })
@@ -94,4 +128,12 @@
         month: 'short',
         year: 'numeric',
     })
+
+    // A normal delete can be undone, so it needs no confirmation.
+    // This one can't, so ask first.
+    const forceDelete = (listing) => {
+        if (confirm('Permanently delete this listing and its images? This cannot be undone.')) {
+            router.delete(route('listing.force-destroy', listing.id), { preserveScroll: true })
+        }
+    }
 </script>

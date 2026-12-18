@@ -14,6 +14,17 @@ Route::resource('listing', ListingController::class)
     ->except(['index', 'show'])
     ->middleware('auth');
 
+// Soft-deleted listings are normally invisible to route model binding;
+// withTrashed() lets these two routes find them.
+Route::middleware('auth')->group(function () {
+    Route::put('listing/{listing}/restore', [ListingController::class, 'restore'])
+        ->withTrashed()
+        ->name('listing.restore');
+    Route::delete('listing/{listing}/force', [ListingController::class, 'forceDestroy'])
+        ->withTrashed()
+        ->name('listing.force-destroy');
+});
+
 Route::resource('listing', ListingController::class)
     ->only(['index', 'show']);
 

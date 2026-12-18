@@ -74,7 +74,7 @@ class ListingAuthorizationTest extends TestCase
         $this->assertSame(999000, $listing->fresh()->price);
 
         $this->actingAs($owner)->delete(route('listing.destroy', $listing));
-        $this->assertModelMissing($listing);
+        $this->assertSoftDeleted($listing);
     }
 
     public function test_other_users_cannot_edit_update_or_delete_a_listing(): void
