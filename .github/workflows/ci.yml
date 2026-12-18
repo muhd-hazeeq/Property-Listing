@@ -21,12 +21,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.3', '8.4']
-        database: [sqlite]
-        include:
-          # Also run once against PostgreSQL, the likely production database.
-          - php: '8.4'
-            database: pgsql
+        # composer.lock pins Symfony 8 packages that need PHP 8.4, so 8.4 is
+        # the minimum. Add newer versions here (e.g. '8.5') to test ahead.
+        php: ['8.4']
+        # SQLite as used locally, and PostgreSQL, the likely production database.
+        database: [sqlite, pgsql]
 
     services:
       postgres:

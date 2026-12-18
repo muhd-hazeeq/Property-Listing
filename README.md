@@ -46,7 +46,7 @@ Add screenshots to docs/screenshots/ and uncomment:
 
 | Layer | Technology |
 | --- | --- |
-| Backend | PHP 8.3+, Laravel 13 |
+| Backend | PHP 8.4+, Laravel 13 |
 | Frontend | Vue 3 (Composition API, `<script setup>`), Inertia.js 2, Tailwind CSS 3, Vite 7 |
 | Routing in Vue | Ziggy (Laravel's named routes in JavaScript) |
 | Authentication | Laravel Breeze (Vue + Inertia stack) |
@@ -98,7 +98,7 @@ tests/
 
 ### Requirements
 
-- PHP 8.3 or newer with the `pdo_sqlite`, `sqlite3`, `mbstring`, `fileinfo` and `gd` extensions
+- PHP 8.4 or newer with the `pdo_sqlite`, `sqlite3`, `mbstring`, `fileinfo` and `gd` extensions
 - Composer 2
 - Node.js 22 and npm
 
@@ -162,7 +162,7 @@ fake disk for uploads, so they don't touch your local data.
 
 GitHub Actions runs on every push and pull request:
 
-- the tests on PHP 8.3 and 8.4 with SQLite, and on PHP 8.4 against PostgreSQL 17
+- the tests on PHP 8.4, against both SQLite and PostgreSQL 17
 - Pint in check mode
 - a production build of the frontend (`npm run build`)
 
