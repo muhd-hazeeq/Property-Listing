@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ListingType;
 use App\Models\Enquiry;
 use App\Models\Listing;
 use App\Models\User;
@@ -48,6 +49,15 @@ class DatabaseSeeder extends Seeder
             $user->favourites()->attach(
                 Listing::published()->where('user_id', '!=', $user->id)->inRandomOrder()->take(5)->pluck('id'),
             );
+        }
+
+        // ...and one saved search.
+        foreach ([$demo, $other, $agent] as $user) {
+            $user->savedSearches()->create([
+                'listing_type' => ListingType::Sale,
+                'filters' => ['state' => 'kuala_lumpur', 'beds' => 2],
+                'last_checked_at' => now(),
+            ]);
         }
 
         // Each account receives some enquiries from the other two, the

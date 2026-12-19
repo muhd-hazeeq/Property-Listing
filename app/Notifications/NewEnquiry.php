@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Enquiry;
+use App\Support\MailText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -38,9 +39,12 @@ class NewEnquiry extends Notification implements ShouldQueue
             // Replying to the email goes straight to the person who asked.
             ->replyTo($sender->email, $sender->name)
             ->greeting("Hi {$notifiable->name},")
-            ->line("{$sender->name} sent an enquiry about **{$listing->title}**:")
-            // The email template escapes HTML in every line itself.
-            ->line('> '.str_replace("\n", "\n> ", $this->enquiry->message));
+            // The template escapes HTML itself; MailText also stops Markdown,
+            // so a message can't hide a link or load an image.
+            ->line(MailText::plain($sender->name).' sent an enquiry about **'.MailText::plain($listing->title).'**:')
+            ->line(collect(preg_split('/\R/', $this->enquiry->message))
+                ->map(fn (string $line) => '> '.MailText::plain($line))
+                ->implode("\n"));
 
         if ($this->enquiry->phone) {
             $mail->line("Phone: {$this->enquiry->phone}");

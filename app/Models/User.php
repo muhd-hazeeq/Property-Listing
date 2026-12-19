@@ -42,6 +42,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Listing::class, 'favourites')->withTimestamps();
     }
 
+    public function savedSearches(): HasMany
+    {
+        return $this->hasMany(SavedSearch::class);
+    }
+
     // Enquiries this user has sent about other people's listings.
     public function sentEnquiries(): HasMany
     {

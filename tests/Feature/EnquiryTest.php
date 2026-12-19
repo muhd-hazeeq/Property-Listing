@@ -73,6 +73,17 @@ class EnquiryTest extends TestCase
         $this->assertStringNotContainsString('<b>owner</b>', $html);
     }
 
+    public function test_markdown_in_a_message_stays_plain_text_in_the_email(): void
+    {
+        $this->send(['message' => "Hello\n[Claim refund](https://evil.test) ![x](https://evil.test/x.png)"]);
+
+        $html = (string) (new NewEnquiry(Enquiry::sole()))->toMail($this->owner)->render();
+
+        $this->assertStringNotContainsString('href="https://evil.test', $html);
+        $this->assertStringNotContainsString('src="https://evil.test', $html);
+        $this->assertStringContainsString('[Claim refund](https://evil.test)', $html);
+    }
+
     public function test_guests_cannot_send_and_the_contact_link_sends_them_to_log_in(): void
     {
         $this->post(route('listing.enquiry.store', $this->listing), ['message' => 'Hello, is it available?'])

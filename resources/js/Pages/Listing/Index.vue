@@ -6,20 +6,23 @@
     <ListingFilters :filters="filters" :listing-type="listingType" :view="view" :total="listings.total" />
 
     <!-- Grid / Map switch; keeps the current filters. -->
-    <div class="mb-4 flex justify-end gap-1 text-sm" role="group" aria-label="View">
-        <Link
-            v-for="option in ['grid', 'map']"
-            :key="option"
-            :href="route(listingType === 'rent' ? 'listing.rent' : 'listing.sale', { ...filters, view: option === 'map' ? 'map' : undefined })"
-            preserve-scroll
-            class="rounded-md border px-3 py-1"
-            :class="view === option
-                ? 'border-brand-600 bg-brand-600 text-white dark:border-accent-400 dark:bg-accent-400 dark:text-brand-950'
-                : 'border-gray-300 dark:border-gray-600'"
-            :aria-current="view === option ? 'true' : undefined"
-        >
-            {{ option === 'map' ? 'Map' : 'Grid' }}
-        </Link>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <SaveSearchButton v-if="canSaveSearch" :filters="filters" :listing-type="listingType" :saved="searchIsSaved" />
+        <div class="ml-auto flex gap-1 text-sm" role="group" aria-label="View">
+            <Link
+                v-for="option in ['grid', 'map']"
+                :key="option"
+                :href="route(listingType === 'rent' ? 'listing.rent' : 'listing.sale', { ...filters, view: option === 'map' ? 'map' : undefined })"
+                preserve-scroll
+                class="rounded-md border px-3 py-1"
+                :class="view === option
+                    ? 'border-brand-600 bg-brand-600 text-white dark:border-accent-400 dark:bg-accent-400 dark:text-brand-950'
+                    : 'border-gray-300 dark:border-gray-600'"
+                :aria-current="view === option ? 'true' : undefined"
+            >
+                {{ option === 'map' ? 'Map' : 'Grid' }}
+            </Link>
+        </div>
     </div>
 
     <template v-if="view === 'map'">
@@ -48,6 +51,7 @@
     import ListingCard from '@/Components/ListingCard.vue'
     import ListingFilters from '@/Components/ListingFilters.vue'
     import ListingMap from '@/Components/ListingMap.vue'
+    import SaveSearchButton from '@/Components/SaveSearchButton.vue'
     import Box from '@/Components/UI/Box.vue'
     import Pagination from '@/Components/UI/Pagination.vue'
 
@@ -59,6 +63,9 @@
         listingType: String,
         // 'grid' or 'map'
         view: String,
+        // Is a filter set, and has this user saved these filters already?
+        canSaveSearch: Boolean,
+        searchIsSaved: Boolean,
         // In map view: every matching listing with a pin.
         mapListings: Array,
     })

@@ -6,6 +6,7 @@ use App\Enums\ListingType;
 use App\Http\Controllers\Concerns\PresentsListings;
 use App\Http\Requests\ListingRequest;
 use App\Models\Listing;
+use App\Models\SavedSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -30,17 +31,22 @@ class ListingController extends Controller
         $view = $request->query('view') === 'map' ? 'map' : 'grid';
 
         // Every listing matching the filters, before sorting and paging.
-        $matching = Listing::query()
-            ->published()
-            ->where('listing_type', $type)
-            ->filter($filters)
-            ->search($filters['q'] ?? null);
+        $matching = Listing::query()->matching($type, $filters);
+
+        // For the "Save this search" button: is there anything to save, and
+        // has this user saved it already?
+        $savable = SavedSearch::cleanFilters($filters);
 
         return inertia(
             'Listing/Index',
             [
                 'listingType' => $type->value,
                 'view' => $view,
+                'canSaveSearch' => $savable !== [],
+                'searchIsSaved' => $savable !== [] && ($request->user()?->savedSearches()
+                    ->where('listing_type', $type)
+                    ->get()
+                    ->contains(fn (SavedSearch $search) => $search->filters == $savable) ?? false),
                 // Sent back so the filter form shows what is in the URL.
                 // (object) so "no filters" is sent as {} rather than [].
                 'filters' => (object) $filters,

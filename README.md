@@ -43,6 +43,9 @@ restore anything they delete.
   the sender) and an inbox with an unread count. Rate-limited against spam.
 - **Favourites:** a heart on every listing saves it to a "Saved" page; owners see how many
   people saved each listing.
+- **Saved searches:** save any set of Buy or Rent filters and get one email a day with new
+  matches. Alerts can be paused. A scheduled command (`php artisan searches:notify`, 8 am
+  Malaysian time) queues the emails; on a server, cron runs `php artisan schedule:run`.
 - **My listings dashboard:** the owner's listings in Live, Drafts and Deleted tabs, with
   totals (count, total sale value, total monthly rent, drafts, listings without photos) and
   quick actions.
@@ -203,7 +206,7 @@ GitHub Actions runs on every push and pull request:
 - Deploy with PostgreSQL and S3-compatible storage for uploaded photos
 - Use a map tile provider for production traffic: OpenStreetMap's own tile servers are
   fine for a demo, but their usage policy asks heavier users to use a commercial provider
-- Saved searches with email alerts, and an admin area for moderation
+- An admin area for moderating listings and users
 - Upgrade to Tailwind CSS 4 and Inertia 3
 
 ## What I learned

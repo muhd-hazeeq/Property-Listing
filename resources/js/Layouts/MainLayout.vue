@@ -19,7 +19,7 @@
                 </div>
                 <div v-if="user" class="flex items-center gap-4">
                     <Link :href="route('dashboard')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300 underline decoration-accent-400 decoration-2 underline-offset-8': route().current('dashboard') }">My listings</Link>
-                    <Link :href="route('favourites.index')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300 underline decoration-accent-400 decoration-2 underline-offset-8': route().current('favourites.index') }">Saved</Link>
+                    <Link :href="route('favourites.index')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300 underline decoration-accent-400 decoration-2 underline-offset-8': route().current('favourites.index') || route().current('searches.index') }">Saved</Link>
                     <Link :href="route('enquiries.index')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300 underline decoration-accent-400 decoration-2 underline-offset-8': route().current('enquiries.index') }">
                         Enquiries
                         <span

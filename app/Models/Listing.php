@@ -54,15 +54,6 @@ class Listing extends Model
         });
     }
 
-    /**
-     * Narrow the query by the search filters from the index page, e.g.
-     * Listing::filter(['beds' => 2, 'city' => 'Johor'])->get().
-     *
-     * Values come straight from the query string, so anything that isn't a
-     * number or a known option (or is empty) is ignored instead of causing
-     * an error. (Sale or rent isn't a filter: /buy and /rent are separate
-     * pages, see ListingController::index().)
-     */
     public function isPublished(): bool
     {
         return $this->published_at !== null;
@@ -77,6 +68,28 @@ class Listing extends Model
         $query->whereNotNull('listings.published_at');
     }
 
+    /**
+     * What /buy or /rent shows for these filters, before sorting. Saved
+     * searches use it too, so an alert always agrees with the page.
+     */
+    #[Scope]
+    protected function matching(Builder $query, ListingType $type, array $filters): void
+    {
+        $query->published()
+            ->where('listing_type', $type)
+            ->filter($filters)
+            ->search($filters['q'] ?? null);
+    }
+
+    /**
+     * Narrow the query by the search filters from the index page, e.g.
+     * Listing::filter(['beds' => 2, 'city' => 'Johor'])->get().
+     *
+     * Values come straight from the query string, so anything that isn't a
+     * number or a known option (or is empty) is ignored instead of causing
+     * an error. (Sale or rent isn't a filter: /buy and /rent are separate
+     * pages, see ListingController::index().)
+     */
     #[Scope]
     protected function filter(Builder $query, array $filters): void
     {

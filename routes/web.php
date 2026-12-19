@@ -8,6 +8,7 @@ use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingImageController;
 use App\Http\Controllers\ListingPublicationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SavedSearchController;
 use App\Models\Listing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -83,6 +84,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/saved', [FavouriteController::class, 'index'])->name('favourites.index');
     Route::post('/listing/{listing}/favourite', [FavouriteController::class, 'store'])->name('listing.favourite.store');
     Route::delete('/listing/{listing}/favourite', [FavouriteController::class, 'destroy'])->name('listing.favourite.destroy');
+
+    // Saved searches: Buy/Rent filters with email alerts.
+    Route::get('/saved/searches', [SavedSearchController::class, 'index'])->name('searches.index');
+    Route::post('/saved/searches', [SavedSearchController::class, 'store'])->name('searches.store');
+    Route::patch('/saved/searches/{savedSearch}', [SavedSearchController::class, 'update'])->name('searches.update');
+    Route::delete('/saved/searches/{savedSearch}', [SavedSearchController::class, 'destroy'])->name('searches.destroy');
+
+    // A guest's "Save this search": log in, then back to the same results.
+    Route::get('/saved/searches/sign-in/{listingType}', fn (Request $request, string $listingType) => redirect()->route('listing.'.$listingType, $request->query()))
+        ->whereIn('listingType', ['sale', 'rent'])
+        ->name('searches.sign-in');
+
     Route::patch('/enquiries/{enquiry}', [EnquiryController::class, 'update'])->name('enquiries.update');
 });
 

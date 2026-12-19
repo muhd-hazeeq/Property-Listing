@@ -5,6 +5,8 @@
         Listings you saved with the heart, most recent first.
     </p>
 
+    <SavedTabs current="listings" />
+
     <div v-if="listings.data.length" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         <ListingCard v-for="listing in listings.data" :key="listing.id" :listing="listing" />
     </div>
@@ -22,6 +24,7 @@
 <script setup>
     import { Head, Link } from '@inertiajs/vue3'
     import ListingCard from '@/Components/ListingCard.vue'
+    import SavedTabs from '@/Components/SavedTabs.vue'
     import Box from '@/Components/UI/Box.vue'
     import Pagination from '@/Components/UI/Pagination.vue'
 
