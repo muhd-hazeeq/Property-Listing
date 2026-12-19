@@ -4,6 +4,10 @@
 
 [![CI](https://github.com/muhd-hazeeq/Property-Listing/actions/workflows/ci.yml/badge.svg)](https://github.com/muhd-hazeeq/Property-Listing/actions/workflows/ci.yml)
 
+**Live demo: [properly-vlmh.onrender.com](https://properly-vlmh.onrender.com)**.
+It runs on a free plan and sleeps when nobody visits, so the first page can take a minute or more
+to open. After that it's quick. The listings are samples.
+
 ProperLy is a property listing web app for the Malaysian market, built with **Laravel 13**,
 **Inertia.js** and **Vue 3**. Visitors browse homes for sale and for rent across Malaysia;
 owners list their properties with photos, manage them from a personal dashboard, and can

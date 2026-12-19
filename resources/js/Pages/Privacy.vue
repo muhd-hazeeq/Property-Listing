@@ -43,6 +43,10 @@
             text: 'Companies that host the site, store its photos and deliver its emails process data for us. Your browser also loads maps from OpenStreetMap and fonts from Bunny Fonts, which see your IP address when it does.',
         },
         {
+            heading: 'Where it is stored',
+            text: 'Outside Malaysia. The site and its database are in Singapore, photos are stored in the Asia-Pacific region, and our email service keeps its records in the United States.',
+        },
+        {
             heading: 'How long we keep it',
             text: 'Until you delete it. Deleting your account on the Profile page also deletes your listings, their photos, your saved items and the enquiries you sent or received. Backup copies may last a little longer.',
         },
