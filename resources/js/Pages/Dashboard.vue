@@ -34,7 +34,7 @@
         </Box>
     </div>
 
-    <nav class="mb-4 flex gap-4 border-b border-gray-200 dark:border-gray-700 text-sm" aria-label="Listing status">
+    <nav class="mb-4 flex flex-wrap gap-x-4 gap-y-2 border-b border-gray-200 dark:border-gray-700 text-sm" aria-label="Listing status">
         <Link
             v-for="item in tabs"
             :key="item.key"
@@ -86,6 +86,9 @@
                             <span class="rounded bg-accent-100 px-1.5 py-0.5 font-semibold text-accent-800 dark:bg-accent-900/40 dark:text-accent-300">Draft</span>
                             only visible to you
                         </template>
+                        <template v-else-if="listing.closed_at">
+                            {{ listing.listing_type === 'rent' ? 'Rented' : 'Sold' }} {{ formatDate(listing.closed_at) }}
+                        </template>
                         <template v-else>Listed {{ formatDate(listing.published_at) }}</template>
                         <template v-if="listing.favourited_by_count">
                             &middot; Saved by {{ listing.favourited_by_count }} {{ listing.favourited_by_count === 1 ? 'person' : 'people' }}
@@ -112,6 +115,15 @@
                     >
                         Publish
                     </Link>
+                    <Link
+                        v-if="listing.published_at && !listing.removed_at"
+                        :href="route(listing.closed_at ? 'listing.reopen' : 'listing.close', listing.id)"
+                        :method="listing.closed_at ? 'delete' : 'post'"
+                        as="button"
+                        preserve-scroll
+                    >
+                        {{ listing.closed_at ? 'Back on the market' : listing.listing_type === 'rent' ? 'Mark as rented' : 'Mark as sold' }}
+                    </Link>
                     <Link :href="route('listing.show', listing.id)">View</Link>
                     <Link :href="route('listing.edit', listing.id)">Edit</Link>
                     <Link :href="route('listing.image.create', listing.id)">Images ({{ listing.images.length }})</Link>
@@ -137,9 +149,16 @@
     <Box v-else-if="tab === 'drafts'" class="text-center text-gray-500">
         No drafts. Choose "Save as draft" when you create a listing to finish it later.
     </Box>
+    <Box v-else-if="tab === 'closed'" class="text-center text-gray-500">
+        Nothing sold or rented yet. Use "Mark as sold" on a live listing when you have a deal.
+    </Box>
     <Box v-else-if="stats.drafts" class="text-center text-gray-500">
         Nothing is live yet.
         <Link :href="route('dashboard', { tab: 'drafts' })" class="text-brand-600 dark:text-brand-300">Finish and publish your drafts</Link>.
+    </Box>
+    <Box v-else-if="stats.listings" class="text-center text-gray-500">
+        Nothing is live right now.
+        <Link :href="route('listing.create')" class="text-brand-600 dark:text-brand-300">Create a new listing</Link>.
     </Box>
     <Box v-else class="text-center text-gray-500">
         You haven't listed any properties yet.
@@ -161,7 +180,7 @@
 
     const props = defineProps({
         stats: Object,
-        // 'live', 'drafts', 'removed' or 'deleted'
+        // 'live', 'closed' (sold or rented), 'drafts', 'removed' or 'deleted'
         tab: String,
         showDeleted: Boolean,
         // A Laravel paginator of the current user's listings.
@@ -170,6 +189,7 @@
 
     const tabs = computed(() => [
         { key: 'live', label: 'Live', count: props.stats.live, href: route('dashboard') },
+        { key: 'closed', label: 'Sold / Rented', count: props.stats.closed, href: route('dashboard', { tab: 'closed' }) },
         { key: 'drafts', label: 'Drafts', count: props.stats.drafts, href: route('dashboard', { tab: 'drafts' }) },
         // Only there when an admin has taken something down.
         ...(props.stats.removed || props.tab === 'removed'

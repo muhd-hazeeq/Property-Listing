@@ -35,7 +35,8 @@ class ListingPublicationController extends Controller
             return $this->takenDown();
         }
 
-        $listing->forceFill(['published_at' => null])->save();
+        // Also forget "sold": publishing it again is a fresh start.
+        $listing->forceFill(['published_at' => null, 'closed_at' => null])->save();
 
         return back()->with('success', 'Listing was unpublished. It is a draft again, only visible to you.');
     }

@@ -38,6 +38,7 @@ class Listing extends Model
             'state' => MalaysianState::class,
             'published_at' => 'datetime',
             'removed_at' => 'datetime',
+            'closed_at' => 'datetime',
             // Decimal columns arrive as strings; Leaflet wants numbers.
             'latitude' => 'float',
             'longitude' => 'float',
@@ -58,6 +59,13 @@ class Listing extends Model
     public function isPublished(): bool
     {
         return $this->published_at !== null;
+    }
+
+    // Sold or rented. Still live (its page can be opened), but no longer
+    // in search results or open to enquiries.
+    public function isClosed(): bool
+    {
+        return $this->closed_at !== null;
     }
 
     // Published, and not taken down by an admin.
@@ -96,6 +104,15 @@ class Listing extends Model
     }
 
     /**
+     * Not sold or rented yet.
+     */
+    #[Scope]
+    protected function available(Builder $query): void
+    {
+        $query->whereNull('listings.closed_at');
+    }
+
+    /**
      * What /buy or /rent shows for these filters, before sorting. Saved
      * searches use it too, so an alert always agrees with the page.
      */
@@ -103,6 +120,7 @@ class Listing extends Model
     protected function matching(Builder $query, ListingType $type, array $filters): void
     {
         $query->visible()
+            ->available()
             ->where('listing_type', $type)
             ->filter($filters)
             ->search($filters['q'] ?? null);

@@ -147,6 +147,12 @@ class ListingFactory extends Factory
         return $this->state(fn () => ['published_at' => null]);
     }
 
+    // Sold or rented, depending on the listing type.
+    public function closed(): static
+    {
+        return $this->state(fn () => ['closed_at' => now()]);
+    }
+
     public function forRent(): static
     {
         return $this->state(fn () => ['listing_type' => ListingType::Rent]);

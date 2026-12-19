@@ -48,6 +48,9 @@ class DatabaseSeeder extends Seeder
 
             // One unfinished draft each, only visible to its owner.
             Listing::factory()->draft()->for($owner, 'owner')->create();
+
+            // ...and one sold, which has its own tab on the dashboard.
+            Listing::factory()->forSale()->closed()->for($owner, 'owner')->create();
         }
 
         // Each demo account has saved a few of the others' listings.
@@ -71,7 +74,7 @@ class DatabaseSeeder extends Seeder
         foreach ([$demo, $other, $agent] as $owner) {
             $senders = collect([$demo, $other, $agent])->reject(fn ($user) => $user->is($owner))->values();
 
-            $owner->listings()->published()->inRandomOrder()->take(4)->get()->each(function ($listing, $index) use ($senders) {
+            $owner->listings()->published()->available()->inRandomOrder()->take(4)->get()->each(function ($listing, $index) use ($senders) {
                 $enquiry = Enquiry::factory()->for($listing)->for($senders[$index % 2], 'sender');
 
                 ($index < 2 ? $enquiry : $enquiry->read())->create(['created_at' => now()->subDays(4 - $index)]);

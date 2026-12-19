@@ -57,15 +57,16 @@ class ListingPolicy
 
     /**
      * Sending an enquiry: any logged-in user except the owner, and only
-     * about a listing that is live (published, not soft-deleted).
+     * about a listing that is live (published, not soft-deleted) and not
+     * sold or rented yet.
      */
     public function enquire(User $user, Listing $listing): bool
     {
-        return $user->id !== $listing->user_id && $listing->isLive() && ! $listing->trashed();
+        return $user->id !== $listing->user_id && $listing->isLive() && ! $listing->isClosed() && ! $listing->trashed();
     }
 
     // Saving to favourites: anyone logged in, except the owner, and only
-    // live listings.
+    // live listings. Sold ones count, so they can still be un-saved.
     public function favourite(User $user, Listing $listing): bool
     {
         return $user->id !== $listing->user_id && $listing->isLive();

@@ -40,6 +40,8 @@ restore anything they delete.
   and the order.
 - **Drafts:** save a listing without publishing it. Drafts are only visible to their owner
   until they're published.
+- **Sold / Rented:** owners mark a listing when it's gone. It leaves Buy, Rent and search alerts,
+  but its page stays up, marked as sold, without the enquiry form. It can be put back.
 - **Enquiries:** logged-in visitors message a listing's owner, who gets an email (Reply-To
   the sender) and an inbox with an unread count. Rate-limited against spam.
 - **Favourites:** a heart on every listing saves it to a "Saved" page; owners see how many
@@ -52,7 +54,7 @@ restore anything they delete.
   everywhere and hides their listings. `php artisan user:admin <email>` gives someone the role.
 - **Contact page:** open to everyone, including suspended users. Messages are emailed to
   `MAIL_CONTACT_ADDRESS` and rate-limited.
-- **My listings dashboard:** the owner's listings in Live, Drafts and Deleted tabs, with
+- **My listings dashboard:** the owner's listings in Live, Sold / Rented, Drafts and Deleted tabs, with
   totals (count, total sale value, total monthly rent, drafts, listings without photos) and
   quick actions.
 - **Soft deletes:** deleted listings can be restored from a "Deleted" tab, or removed

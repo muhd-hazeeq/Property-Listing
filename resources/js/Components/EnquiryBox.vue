@@ -1,7 +1,7 @@
 <template>
     <!--
-        The listing page's contact box. Five cases:
-        owner → how many enquiries came in; guest → log in button;
+        The listing page's contact box. Six cases:
+        owner → how many enquiries came in; sold or rented → says so; guest → log in button;
         email not confirmed → a reminder;
         deleted listing → nothing to send; anyone else → the form.
     -->
@@ -14,6 +14,10 @@
                 {{ enquiries.received === 1 ? '1 enquiry' : `${enquiries.received} enquiries` }} received
             </Link>
         </div>
+
+        <p v-else-if="listing.closed_at" class="text-sm text-gray-500 dark:text-gray-400">
+            This property has been {{ listing.listing_type === 'rent' ? 'rented' : 'sold' }}, so the owner is no longer taking enquiries.
+        </p>
 
         <div v-else-if="!user" class="flex flex-col gap-2 text-sm">
             <p class="text-gray-500 dark:text-gray-400">Interested? Log in to send the owner a message.</p>

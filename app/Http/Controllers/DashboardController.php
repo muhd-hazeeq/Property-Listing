@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 /**
  * "My listings": the logged-in user's own listings plus a few totals, in
- * tabs: live (the default), ?tab=drafts, ?tab=deleted and ?tab=removed for
+ * tabs: live (the default), ?tab=closed (sold or rented), ?tab=drafts, ?tab=deleted and ?tab=removed for
  * listings an admin took down.
  *
  * Everything is queried through $request->user()->listings(), so another
@@ -21,7 +21,7 @@ class DashboardController extends Controller
 
         // ?deleted=1 is the older link to the Deleted tab; it still works.
         $tab = $request->boolean('deleted') ? 'deleted' : $request->query('tab');
-        $tab = in_array($tab, ['drafts', 'deleted', 'removed'], true) ? $tab : 'live';
+        $tab = in_array($tab, ['closed', 'drafts', 'deleted', 'removed'], true) ? $tab : 'live';
 
         // Soft-deleted rows are excluded from queries automatically;
         // onlyTrashed() asks for just those instead.
@@ -29,7 +29,8 @@ class DashboardController extends Controller
             'deleted' => (clone $listings)->onlyTrashed()->latest('deleted_at'),
             'drafts' => (clone $listings)->whereNull('published_at')->whereNull('removed_at')->latest(),
             'removed' => (clone $listings)->whereNotNull('removed_at')->latest('removed_at'),
-            'live' => (clone $listings)->published()->latest('published_at'),
+            'closed' => (clone $listings)->published()->whereNotNull('closed_at')->latest('closed_at'),
+            'live' => (clone $listings)->published()->available()->latest('published_at'),
         };
 
         return inertia('Dashboard', [
@@ -39,12 +40,14 @@ class DashboardController extends Controller
                 'listings' => (clone $listings)->count(),
                 'drafts' => (clone $listings)->whereNull('published_at')->whereNull('removed_at')->count(),
                 'removed' => (clone $listings)->whereNotNull('removed_at')->count(),
-                'live' => (clone $listings)->published()->count(),
-                'without_images' => (clone $listings)->doesntHave('images')->count(),
+                'live' => (clone $listings)->published()->available()->count(),
+                'closed' => (clone $listings)->published()->whereNotNull('closed_at')->count(),
+                'without_images' => (clone $listings)->available()->doesntHave('images')->count(),
                 // Sale prices and monthly rents are kept apart: adding them
-                // together would give a meaningless number.
-                'sale_value' => (int) (clone $listings)->where('listing_type', ListingType::Sale)->sum('price'),
-                'monthly_rent' => (int) (clone $listings)->where('listing_type', ListingType::Rent)->sum('price'),
+                // together would give a meaningless number. Sold and rented
+                // listings no longer count.
+                'sale_value' => (int) (clone $listings)->available()->where('listing_type', ListingType::Sale)->sum('price'),
+                'monthly_rent' => (int) (clone $listings)->available()->where('listing_type', ListingType::Rent)->sum('price'),
                 'deleted' => (clone $listings)->onlyTrashed()->count(),
             ],
             'listings' => $query

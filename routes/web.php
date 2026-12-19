@@ -9,6 +9,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\FavouriteController;
+use App\Http\Controllers\ListingClosureController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingImageController;
 use App\Http\Controllers\ListingPublicationController;
@@ -88,6 +89,10 @@ Route::middleware('auth')->group(function () {
         ->middleware('verified')
         ->name('listing.publish');
     Route::delete('/listing/{listing}/publish', [ListingPublicationController::class, 'destroy'])->name('listing.unpublish');
+
+    // Mark as sold or rented (POST), or put back on the market (DELETE).
+    Route::post('/listing/{listing}/close', [ListingClosureController::class, 'store'])->name('listing.close');
+    Route::delete('/listing/{listing}/close', [ListingClosureController::class, 'destroy'])->name('listing.reopen');
 
     // Favourites: the heart button saves (POST) or unsaves (DELETE).
     Route::get('/saved', [FavouriteController::class, 'index'])->name('favourites.index');

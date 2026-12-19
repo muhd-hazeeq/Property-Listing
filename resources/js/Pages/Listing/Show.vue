@@ -25,7 +25,23 @@
             Publish
         </Link>
     </div>
-    <div v-else-if="listing.can.update && !listing.removed_at" class="mb-2 text-right text-sm">
+    <!-- Sold or rented: everyone sees it; the owner can undo it. -->
+    <div
+        v-if="listing.closed_at && !listing.removed_at"
+        class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-gray-300 bg-gray-100 p-4 text-sm dark:border-gray-600 dark:bg-gray-800"
+    >
+        <strong>This property has been {{ closedLabel }}.</strong>
+        <Link v-if="listing.can.update" :href="route('listing.reopen', listing.id)" method="delete" as="button" preserve-scroll class="font-medium underline underline-offset-4">
+            Put back on the market
+        </Link>
+        <Link v-else :href="route(listing.listing_type === 'rent' ? 'listing.rent' : 'listing.sale', { state: listing.state })" class="font-medium underline underline-offset-4">
+            See what's still available
+        </Link>
+    </div>
+    <div v-if="listing.can.update && listing.published_at && !listing.removed_at" class="mb-2 flex justify-end gap-4 text-sm">
+        <Link v-if="!listing.closed_at" :href="route('listing.close', listing.id)" method="post" as="button" preserve-scroll class="font-medium text-brand-600 dark:text-brand-300">
+            Mark as {{ closedLabel }}
+        </Link>
         <Link :href="route('listing.unpublish', listing.id)" method="delete" as="button" preserve-scroll class="text-gray-500 dark:text-gray-400">
             Unpublish (back to draft)
         </Link>
@@ -133,6 +149,8 @@
     // Which photo is shown large; starts on the cover (the first photo).
     const selected = ref(0)
     const current = computed(() => props.listing.images[selected.value])
+
+    const closedLabel = computed(() => props.listing.listing_type === 'rent' ? 'rented' : 'sold')
 
     // Price per square foot is how Malaysian buyers compare sale prices.
     const pricePerSqft = computed(() => props.listing.listing_type === 'sale' && props.listing.area

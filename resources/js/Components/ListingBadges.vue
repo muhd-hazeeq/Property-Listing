@@ -1,6 +1,10 @@
 <template>
     <div class="flex flex-wrap gap-1.5 text-xs font-medium">
+        <span v-if="listing.closed_at" class="rounded-full bg-gray-700 px-2 py-0.5 text-white dark:bg-gray-200 dark:text-gray-900">
+            {{ listing.listing_type === 'rent' ? 'Rented' : 'Sold' }}
+        </span>
         <span
+            v-else
             class="rounded-full px-2 py-0.5"
             :class="listing.listing_type === 'rent'
                 ? 'bg-accent-100 text-accent-800 dark:bg-accent-900/40 dark:text-accent-300'
