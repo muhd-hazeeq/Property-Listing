@@ -4,9 +4,9 @@ namespace Tests\Feature\Auth;
 
 use App\Models\Listing;
 use App\Models\User;
+use App\Notifications\ConfirmEmail;
 use App\Notifications\NewEnquiry;
 use App\Notifications\NewSearchMatches;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Notification;
@@ -39,7 +39,7 @@ class UnverifiedUserTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        Notification::assertSentTo(User::firstWhere('email', 'test@example.com'), VerifyEmail::class);
+        Notification::assertSentTo(User::firstWhere('email', 'test@example.com'), ConfirmEmail::class);
     }
 
     public function test_browsing_the_dashboard_and_favourites_still_work(): void
@@ -123,7 +123,7 @@ class UnverifiedUserTest extends TestCase
         Notification::assertNothingSent();
 
         $this->patch('/profile', ['name' => 'New name', 'email' => 'new@example.com']);
-        Notification::assertSentTo($user, VerifyEmail::class);
+        Notification::assertSentTo($user, ConfirmEmail::class);
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 

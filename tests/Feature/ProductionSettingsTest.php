@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Notifications\ResetPasswordLink;
 use App\Providers\AppServiceProvider;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Notification;
@@ -65,7 +65,7 @@ class ProductionSettingsTest extends TestCase
 
         $this->withHeaders(['Host' => 'evil.example'])->asProxy()->post('http://evil.example/forgot-password', ['email' => $user->email]);
 
-        Notification::assertSentTo($user, ResetPassword::class, fn ($mail) => str_starts_with(
+        Notification::assertSentTo($user, ResetPasswordLink::class, fn ($mail) => str_starts_with(
             $mail->toMail($user)->actionUrl, 'https://properly.example/reset-password/',
         ));
     }

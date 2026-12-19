@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Notifications\ConfirmEmail;
+use App\Notifications\ResetPasswordLink;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -31,6 +33,18 @@ class User extends Authenticatable implements MustVerifyEmail
         static::deleting(function (User $user) {
             $user->listings()->withTrashed()->get()->each->forceDelete();
         });
+    }
+
+    // Laravel calls these two to send its account emails. Ours do the same
+    // through the queue.
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new ConfirmEmail);
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordLink($token));
     }
 
     public function isSuspended(): bool
