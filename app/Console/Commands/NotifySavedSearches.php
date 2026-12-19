@@ -27,7 +27,9 @@ class NotifySavedSearches extends Command
         $until = now()->startOfSecond();
         $emails = 0;
 
+        // Only to confirmed addresses: anyone can type in someone else's.
         User::whereNull('suspended_at')
+            ->whereNotNull('email_verified_at')
             ->whereHas('savedSearches', fn ($query) => $query->where('notify', true))
             ->chunkById(100, function ($users) use ($until, &$emails) {
                 foreach ($users as $user) {

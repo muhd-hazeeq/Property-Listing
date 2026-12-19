@@ -7,6 +7,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -39,11 +40,23 @@ return Application::configure(basePath: dirname(__DIR__))
                 return $response;
             }
 
+            // An expired or incomplete "confirm your email" link: offer a new one.
+            if ($exception instanceof InvalidSignatureException && $request->routeIs('verification.verify')) {
+                return redirect()->route('verification.notice')
+                    ->with('error', 'That link has expired or is incomplete. Send a new one below.');
+            }
+
             $status = $response->getStatusCode();
             // 405 = a URL that exists only for another method (e.g. GET on a
             // URL that only accepts a form POST). While debugging it shows
             // Laravel's details, since it usually means a routing mistake.
-            $friendly = config('app.debug') ? [403, 404] : [403, 404, 405, 500, 503];
+            $friendly = config('app.debug') ? [403, 404, 429] : [403, 404, 405, 429, 500, 503];
+
+            // 429 = too many requests. For a form or button, stay on the page
+            // and say so.
+            if ($status === 429 && ! $request->isMethod('GET')) {
+                return back()->with('error', 'Too many attempts. Please wait a minute and try again.');
+            }
 
             if (in_array($status, $friendly)) {
                 // To a visitor, a 405 is just a page that doesn't exist.

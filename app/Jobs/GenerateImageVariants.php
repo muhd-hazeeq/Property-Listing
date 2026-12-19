@@ -45,8 +45,8 @@ class GenerateImageVariants implements ShouldQueue
         }
 
         // GD is built into PHP, so no extra system software is needed.
-        // Photos are turned upright using their EXIF orientation (how the
-        // phone was held) automatically when decoded.
+        // The stored photo is already upright and has no hidden data: see
+        // PhotoCleaner, which runs during the upload.
         $images = ImageManager::usingDriver(Driver::class);
         $base = 'listings/'.$this->image->listing_id.'/'.pathinfo($this->image->path, PATHINFO_FILENAME);
 

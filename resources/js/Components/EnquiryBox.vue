@@ -1,7 +1,8 @@
 <template>
     <!--
-        The listing page's contact box. Four cases:
+        The listing page's contact box. Five cases:
         owner → how many enquiries came in; guest → log in button;
+        email not confirmed → a reminder;
         deleted listing → nothing to send; anyone else → the form.
     -->
     <Box id="contact" class="scroll-mt-4">
@@ -17,6 +18,10 @@
         <div v-else-if="!user" class="flex flex-col gap-2 text-sm">
             <p class="text-gray-500 dark:text-gray-400">Interested? Log in to send the owner a message.</p>
             <Link :href="route('listing.contact', listing.id)" class="btn-primary text-center">Log in to contact the owner</Link>
+        </div>
+
+        <div v-else-if="!user.email_verified_at" class="text-sm text-gray-500 dark:text-gray-400">
+            Confirm your email to contact the owner: open the link we sent to {{ user.email }}.
         </div>
 
         <form v-else-if="listing.can.enquire" class="flex flex-col gap-3" @submit.prevent="send">

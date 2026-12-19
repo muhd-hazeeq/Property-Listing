@@ -5,10 +5,14 @@ namespace App\Http\Controllers;
 use App\Jobs\GenerateImageVariants;
 use App\Models\Listing;
 use App\Models\ListingImage;
+use App\Support\PhotoCleaner;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Manage the images of one listing. Adding or removing images counts as
@@ -34,7 +38,15 @@ class ListingImageController extends Controller
                 'images' => ['required', 'array', 'max:10'],
                 // "image" checks the file's real content, "mimes" limits the
                 // formats (no SVG, which can contain scripts), max is in KB.
-                'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+                // "bail" stops at a file's first problem.
+                'images.*' => [
+                    'bail', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120',
+                    function (string $attribute, mixed $file, Closure $fail) {
+                        if (PhotoCleaner::isTooLarge($file->getRealPath())) {
+                            $fail('File #:position has too many pixels (over 25 megapixels). Make it smaller and try again.');
+                        }
+                    },
+                ],
             ],
             [
                 'images.required' => 'Choose at least one image.',
@@ -47,6 +59,22 @@ class ListingImageController extends Controller
         );
 
         $files = $request->file('images');
+
+        // Remove hidden data such as the GPS position before anything is
+        // stored. All files are done first, so one bad file stores nothing.
+        foreach ($files as $index => $file) {
+            set_time_limit(60); // Restarts PHP's timer for each photo.
+
+            try {
+                PhotoCleaner::clean($file->getRealPath());
+            } catch (Throwable $e) {
+                report($e);
+
+                throw ValidationException::withMessages([
+                    "images.{$index}" => 'File #'.($index + 1).' could not be read. It may be damaged.',
+                ]);
+            }
+        }
 
         // New photos go after the existing ones, so the cover stays the same.
         $next = ($listing->images()->max('position') ?? -1) + 1;

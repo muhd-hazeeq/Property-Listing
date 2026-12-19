@@ -21,6 +21,7 @@
                 />
                 <p class="text-sm text-gray-500 dark:text-gray-400">
                     JPG, PNG or WebP, up to 5 MB each, 10 at a time.
+                    Hidden details such as where a photo was taken are removed.
                 </p>
 
                 <div v-for="error in imageErrors" :key="error" class="input-error">

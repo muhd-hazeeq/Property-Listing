@@ -55,4 +55,17 @@ class EmailVerificationTest extends TestCase
 
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
+
+    public function test_an_expired_link_offers_a_new_one(): void
+    {
+        $user = User::factory()->unverified()->create();
+        $url = URL::temporarySignedRoute('verification.verify', now()->addMinutes(60), ['id' => $user->id, 'hash' => sha1($user->email)]);
+
+        $this->travel(61)->minutes();
+
+        $this->actingAs($user)->get($url)
+            ->assertRedirect(route('verification.notice'))
+            ->assertSessionHas('error');
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
 }

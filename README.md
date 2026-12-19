@@ -29,12 +29,13 @@ restore anything they delete.
   listing as a pin.
 - **Listings with a title and description,** shown on cards and on the listing page.
 - **Accounts:** registration, login, password reset, email verification and profile
-  management (Laravel Breeze).
+  management (Laravel Breeze). Publishing a listing or contacting an owner needs a confirmed
+  email; sign-ups and password reset requests are rate-limited.
 - **Ownership and authorization:** every listing belongs to the user who created it. Only the
   owner can edit, delete or manage its photos. This is enforced on the server with a Laravel
   Policy, not just hidden in the UI.
 - **Photo uploads:** multiple images per listing, validated for type (JPG, PNG, WebP) and size
-  (5 MB), stored with Laravel's filesystem and removed from disk when deleted. A queued job
+  (5 MB, 25 megapixels), stored with Laravel's filesystem and removed from disk when deleted. A queued job
   makes smaller WebP copies for cards and the gallery, and owners choose the cover photo
   and the order.
 - **Drafts:** save a listing without publishing it. Drafts are only visible to their owner
@@ -107,6 +108,9 @@ Some decisions worth pointing out:
   forged form field can't create a listing for someone else.
 - **Nested, scoped routes for photos.** `/listing/{listing}/image/{image}` uses `scoped()`
   bindings, so an image ID only resolves under the listing it belongs to.
+- **No hidden data in photos.** Phones store details such as GPS position inside photos.
+  `App\Support\PhotoCleaner` writes a new file from the picture itself before anything is
+  stored, so none of it is published.
 - **Files follow their records.** Eloquent model events delete image files when an image,
   a listing (permanently) or a whole account is deleted. Database cascades alone would leave
   orphaned files.

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +37,28 @@ class AppServiceProvider extends ServiceProvider
             ->response(fn () => back()->withErrors([
                 'message' => 'You have sent several messages recently. Please try again in an hour.',
             ])));
+
+        // Against bots creating accounts in bulk. Not too strict: people on
+        // the same mobile network or office Wi-Fi can share one IP address.
+        RateLimiter::for('register', fn (Request $request) => Limit::perHour(20)
+            ->by($request->ip())
+            ->response(fn () => back()->withErrors([
+                'email' => 'Too many sign-ups from your network. Please try again in an hour.',
+            ])));
+
+        // Two limits, whichever is reached first: per IP against bots, and per
+        // email address so nobody's inbox can be flooded with reset links.
+        RateLimiter::for('forgot-password', function (Request $request) {
+            $email = $request->input('email');
+            $tooMany = fn () => back()->withErrors([
+                'email' => 'Too many password reset requests. Please try again in an hour.',
+            ]);
+
+            return [
+                Limit::perHour(20)->by($request->ip())->response($tooMany),
+                Limit::perHour(5)->by(is_string($email) ? Str::lower(trim($email)) : 'none')->response($tooMany),
+            ];
+        });
 
         // At most 10 enquiries an hour per user, against spam. Instead of a
         // bare "429 Too Many Requests" page, the form shows a message.

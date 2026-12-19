@@ -12,7 +12,7 @@ class ListingImage extends Model
     protected $fillable = ['path', 'position', 'card_path', 'large_path'];
 
     // URLs sent to the frontend with every image:
-    // src = the original upload, card_src = a small copy for listing cards
+    // src = the full-size photo, card_src = a small copy for listing cards
     // and thumbnails, large_src = a big copy for the listing page.
     protected $appends = ['src', 'card_src', 'large_src'];
 

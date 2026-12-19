@@ -92,6 +92,7 @@
     </header>
     <main class="container mx-auto p-4">
         <FlashMessages />
+        <VerifyEmailBanner />
         <slot>Default</slot>
     </main>
     <footer class="container mx-auto px-4 py-8 text-center text-sm text-gray-400">
@@ -102,6 +103,7 @@
 </template>
 
 <script setup>
+    import VerifyEmailBanner from '@/Components/VerifyEmailBanner.vue'
     import { Link, router, usePage } from '@inertiajs/vue3'
     import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
     import AppLogo from '@/Components/AppLogo.vue'

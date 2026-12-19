@@ -43,7 +43,12 @@ class EnquiryController extends Controller
         $enquiry->sender()->associate($request->user());
         $enquiry->save();
 
-        $listing->owner->notify(new NewEnquiry($enquiry));
+        // The owner may have changed their email and not confirmed the new one:
+        // don't write to an address that might be someone else's. The enquiry
+        // is in their inbox on the site either way.
+        if ($listing->owner->hasVerifiedEmail()) {
+            $listing->owner->notify(new NewEnquiry($enquiry));
+        }
 
         return back()->with('success', 'Your enquiry was sent! The owner will reply to '.$request->user()->email.'.');
     }

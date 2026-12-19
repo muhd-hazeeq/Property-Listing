@@ -65,7 +65,9 @@ Route::resource('listing', ListingController::class)
 Route::middleware('auth')->group(function () {
     Route::post('/listing/{listing}/enquiry', [EnquiryController::class, 'store'])
         ->name('listing.enquiry.store')
-        ->middleware('throttle:enquiries');
+        // "verified" sends people who haven't confirmed their email to a page
+        // that explains it, and back here afterwards.
+        ->middleware(['verified', 'throttle:enquiries']);
 
     // The "Log in to contact the owner" button points here. The auth
     // middleware sends guests to log in first, then back to this URL, which
@@ -82,7 +84,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/enquiries', [EnquiryController::class, 'index'])->name('enquiries.index');
 
     // Drafts: publish (POST) or turn back into a draft (DELETE).
-    Route::post('/listing/{listing}/publish', [ListingPublicationController::class, 'store'])->name('listing.publish');
+    Route::post('/listing/{listing}/publish', [ListingPublicationController::class, 'store'])
+        ->middleware('verified')
+        ->name('listing.publish');
     Route::delete('/listing/{listing}/publish', [ListingPublicationController::class, 'destroy'])->name('listing.unpublish');
 
     // Favourites: the heart button saves (POST) or unsaves (DELETE).
@@ -117,8 +121,9 @@ Route::resource('listing.image', ListingImageController::class)
     ->scoped()
     ->middleware('auth');
 
+// Not "verified": drafts can be prepared before confirming the email.
 Route::get('/dashboard', DashboardController::class)
-    ->middleware(['auth', 'verified'])
+    ->middleware('auth')
     ->name('dashboard');
 
 Route::middleware('auth')->group(function () {

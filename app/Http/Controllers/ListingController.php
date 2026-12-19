@@ -92,14 +92,19 @@ class ListingController extends Controller
 
         // The form has "Publish listing" and "Save as draft" buttons.
         // published_at isn't fillable, so it can only be set here.
-        $publish = $request->boolean('publish', true);
+        $wantsToPublish = $request->boolean('publish', true);
+        // Publishing needs a confirmed email. Keep the work as a draft rather
+        // than refusing the form.
+        $publish = $wantsToPublish && $request->user()->hasVerifiedEmail();
         $listing->published_at = $publish ? now() : null;
         $listing->save();
 
         // Show the new listing, with a nudge towards the next step.
-        return redirect()->route('listing.show', $listing)->with('success', $publish
-            ? 'Listing was published! Add some photos to make it stand out.'
-            : 'Draft saved. Only you can see it: add photos, then publish when it is ready. Find it again under My listings → Drafts.');
+        return redirect()->route('listing.show', $listing)->with('success', match (true) {
+            $publish => 'Listing was published! Add some photos to make it stand out.',
+            $wantsToPublish => 'Saved as a draft. Confirm your email, then publish it from this page.',
+            default => 'Draft saved. Only you can see it: add photos, then publish when it is ready. Find it again under My listings → Drafts.',
+        });
     }
 
     /**

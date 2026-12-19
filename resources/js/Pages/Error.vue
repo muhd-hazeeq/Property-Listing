@@ -26,6 +26,7 @@
     const messages = {
         403: ['Not allowed', "You don't have permission to do that."],
         404: ['Page not found', "This page doesn't exist, or the listing was removed."],
+        429: ['Too many requests', 'Please wait a minute and try again.'],
         500: ['Something went wrong', 'An error occurred on our side. Please try again later.'],
         503: ['Down for maintenance', "We'll be back shortly."],
     }

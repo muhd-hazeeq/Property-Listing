@@ -48,7 +48,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: mbstring, pdo_sqlite, pdo_pgsql, gd, fileinfo
+          extensions: mbstring, pdo_sqlite, pdo_pgsql, gd, exif, fileinfo
           coverage: none
 
       - name: Install PHP dependencies

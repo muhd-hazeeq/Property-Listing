@@ -9,6 +9,8 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "ext-exif": "*",
+        "ext-gd": "*",
         "inertiajs/inertia-laravel": "^2.0",
         "intervention/image": "^4.4",
         "laravel/framework": "^13.0",
