@@ -1,0 +1,31 @@
+name: Daily search alerts
+
+# The free host puts the site to sleep, so it can't start its own daily task.
+# This wakes it and asks for it. Does nothing until SITE_URL is set, see
+# docs/free-hosting.md.
+on:
+  schedule:
+    # 00:05 UTC is 8:05 in Malaysia. GitHub may start it later.
+    - cron: '5 0 * * *'
+  # Adds a "Run workflow" button, for testing.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  alerts:
+    runs-on: ubuntu-latest
+    if: vars.SITE_URL != ''
+    timeout-minutes: 15
+
+    steps:
+      - name: Start the alerts
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          TOKEN: ${{ secrets.DAILY_TASK_TOKEN }}
+        # Waking up takes a minute or more, hence the patience.
+        run: |
+          curl --fail --silent --show-error --request POST \
+            --header "Authorization: Bearer $TOKEN" --header "Accept: application/json" \
+            --max-time 180 --retry 4 --retry-delay 20 --retry-all-errors \
+            "${SITE_URL%/}/tasks/daily"

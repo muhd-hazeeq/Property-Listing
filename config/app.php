@@ -61,6 +61,12 @@ return [
     'trusted_proxies' => env('TRUSTED_PROXIES'),
 
     /*
+     * The secret for starting the daily tasks from outside (see
+     * DailyTaskController). Empty turns that off.
+     */
+    'daily_task_token' => env('DAILY_TASK_TOKEN'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------

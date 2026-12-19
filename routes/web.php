@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\SuspensionController;
 use App\Http\Controllers\Admin\TakedownController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\DailyTaskController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\FavouriteController;
@@ -136,6 +137,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+// Called by a program, not a browser: no session, and a secret token instead
+// of CSRF protection.
+Route::post('/tasks/daily', DailyTaskController::class)
+    ->withoutMiddleware('web')
+    ->middleware('throttle:10,1')
+    ->name('tasks.daily');
 
 Route::inertia('/privacy', 'Privacy')->name('privacy');
 Route::inertia('/terms', 'Terms')->name('terms');
