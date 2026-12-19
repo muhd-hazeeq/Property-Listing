@@ -1,7 +1,7 @@
 <template>
     <header class="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 w-full">
-        <div class="container mx-auto">
-            <nav class="p-4" aria-label="Main">
+        <div class="page-width">
+            <nav class="py-4" aria-label="Main">
                 <div class="flex items-center justify-between gap-4">
                     <div class="flex items-center gap-5 sm:gap-6">
                         <Link :href="route('listing.sale')" aria-label="ProperLy home" class="shrink-0">
@@ -91,12 +91,12 @@
             </nav>
         </div>
     </header>
-    <main class="container mx-auto p-4">
+    <main class="page-width py-4">
         <FlashMessages />
         <VerifyEmailBanner />
         <slot>Default</slot>
     </main>
-    <footer class="container mx-auto px-4 py-8 text-center text-sm text-gray-400">
+    <footer class="page-width py-8 text-center text-sm text-gray-400">
         <AppLogo class="h-7" />
         <p class="mt-1">Property listings across Malaysia</p>
         <div class="mt-1 flex justify-center gap-4">
