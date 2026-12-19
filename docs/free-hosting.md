@@ -18,7 +18,7 @@ Keep every key below in a password manager. None of them belongs in Git.
 
 ## 1. Database: Neon
 
-1. Create a project: region **Singapore**, the newest PostgreSQL version.
+1. Create a project: region **Singapore**, PostgreSQL **17** (the version the tests use).
 2. Press **Connect**, turn **Connection pooling** off, and copy the connection string
    (`postgresql://...`). This is `DB_URL`.
 
