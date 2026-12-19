@@ -17,15 +17,15 @@ Schedule::command('searches:notify')
     ->timezone('Asia/Kuala_Lumpur')
     ->withoutOverlapping();
 
-// Queue resized copies for photos that don't have them yet, e.g. ones
+// Queue resized copies for photos that don't have them all yet, e.g. ones
 // uploaded before thumbnails existed: php artisan images:variants
 Artisan::command('images:variants', function () {
     $count = 0;
 
-    ListingImage::whereNull('card_path')->each(function (ListingImage $image) use (&$count) {
+    ListingImage::whereNull('card_path')->orWhereNull('preview_path')->each(function (ListingImage $image) use (&$count) {
         GenerateImageVariants::dispatch($image);
         $count++;
     });
 
     $this->info("Queued {$count} photo(s). The queue worker will resize them.");
-})->purpose('Make thumbnails for photos that have none');
+})->purpose('Make the smaller copies for photos that miss any');

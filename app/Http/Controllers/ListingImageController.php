@@ -82,7 +82,7 @@ class ListingImageController extends Controller
         foreach ($files as $index => $file) {
             // store() gives each file a random unique name, so uploads can't
             // overwrite each other or reuse a user-chosen filename.
-            $path = $file->store("listings/{$listing->id}", 'public');
+            $path = $file->store("listings/{$listing->id}", config('filesystems.photos'));
             $image = $listing->images()->create(['path' => $path, 'position' => $next + $index]);
 
             // Resize in the background (the queue worker), not in this request.

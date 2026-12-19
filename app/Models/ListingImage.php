@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,12 +25,18 @@ class ListingImage extends Model
         return ['position' => 'integer'];
     }
 
+    // Chosen with PHOTO_DISK in .env (see config/filesystems.php).
+    public static function disk(): Filesystem
+    {
+        return Storage::disk(config('filesystems.photos'));
+    }
+
     protected static function booted(): void
     {
         // Whenever an image row is deleted through Eloquent, remove its files
         // too, so the disk doesn't fill up with orphaned uploads.
         static::deleted(function (ListingImage $image) {
-            Storage::disk('public')->delete(array_filter([
+            self::disk()->delete(array_filter([
                 $image->path, $image->card_path, $image->large_path, $image->preview_path,
             ]));
         });
@@ -66,6 +73,6 @@ class ListingImage extends Model
 
     private function url(string $path): string
     {
-        return Storage::disk('public')->url($path);
+        return self::disk()->url($path);
     }
 }

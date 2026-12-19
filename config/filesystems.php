@@ -28,6 +28,10 @@ return [
     |
     */
 
+    // Where listing photos are stored, one of the disks below. "public" is this
+    // server's own disk; use "s3" on hosts that wipe it with every deploy.
+    'photos' => env('PHOTO_DISK', 'public'),
+
     'disks' => [
 
         'local' => [
@@ -56,7 +60,12 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
-            'throw' => false,
+            // Some S3-compatible services don't know Amazon's newer checksums.
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            // Fail loudly: otherwise a failed upload would be saved as if
+            // it had worked.
+            'throw' => true,
             'report' => false,
         ],
 

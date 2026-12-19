@@ -6,7 +6,6 @@ use App\Models\ListingImage;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
@@ -39,12 +38,13 @@ class GenerateImageVariants implements ShouldQueue
 
     public function handle(): void
     {
-        $disk = Storage::disk('public');
-        $original = $disk->get($this->image->path);
+        $disk = ListingImage::disk();
 
-        if ($original === null) {
+        if ($disk->missing($this->image->path)) {
             return;
         }
+
+        $original = $disk->get($this->image->path);
 
         // GD is built into PHP, so no extra system software is needed.
         // The stored photo is already upright and has no hidden data: see
