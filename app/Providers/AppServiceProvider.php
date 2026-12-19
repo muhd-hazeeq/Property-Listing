@@ -4,10 +4,12 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -28,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+
+        $this->configureForProxies();
 
         // Ids in URLs must be numbers (that fit a bigint): /listing/abc is "not
         // found" straight away, instead of a database error on PostgreSQL.
@@ -74,5 +78,29 @@ class AppServiceProvider extends ServiceProvider
             ->response(fn () => back()->withErrors([
                 'message' => 'You have sent a lot of enquiries recently. Please try again in an hour.',
             ])));
+    }
+
+    /**
+     * Behind a host's proxy the app itself only sees plain HTTP requests from
+     * the proxy. See "trusted_proxies" in config/app.php.
+     */
+    private function configureForProxies(): void
+    {
+        if ($proxies = config('app.trusted_proxies')) {
+            TrustProxies::at($proxies);
+            // Not X-Forwarded-Host: a visitor could use it to put another
+            // site's address in links.
+            TrustProxies::withHeaders(
+                Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO,
+            );
+        }
+
+        // On a live site, build every link from APP_URL instead of from the
+        // request. This also stops password reset emails from linking to
+        // whatever host name an attacker sends.
+        if (str_starts_with((string) config('app.url'), 'https://')) {
+            URL::useOrigin(config('app.url'));
+            URL::forceHttps();
+        }
     }
 }

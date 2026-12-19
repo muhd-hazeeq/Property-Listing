@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LogOutSuspendedUsers;
 use App\Http\Middleware\RemoveInvalidText;
@@ -19,6 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Outside the "web" group, so error pages get these headers too.
+        $middleware->append(AddSecurityHeaders::class);
+
         // HandleInertiaRequests runs on every web request so Inertia can turn
         // controller responses into page objects and share props (like the
         // logged-in user and flash messages) with Vue.

@@ -54,6 +54,12 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // Most hosts put a proxy in front of the app. It passes on the visitor's
+    // real IP address and whether they used HTTPS, but anyone can send those
+    // headers, so they are ignored unless the proxy is trusted here: its IP
+    // address(es), or * when the app can only be reached through the proxy.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
