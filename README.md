@@ -62,19 +62,20 @@ restore anything they delete.
 
 ## Screenshots
 
-_Screenshots coming soon._
-
-<!--
-Add screenshots to docs/screenshots/ and uncomment:
-
-| Listings with filters | Listing details |
+| Browse and filter | Listing page |
 | --- | --- |
-| ![Listings with filters](docs/screenshots/listings.png) | ![Listing details](docs/screenshots/listing.png) |
+| ![Property for sale, with search and filters](docs/screenshots/listings.webp) | ![A listing with photos, price and location](docs/screenshots/listing.webp) |
 
-| My listings | Managing photos |
+| Map view | My listings |
 | --- | --- |
-| ![My listings dashboard](docs/screenshots/dashboard.png) | ![Managing photos](docs/screenshots/images.png) |
--->
+| ![Search results as pins on a map](docs/screenshots/map.webp) | ![The owner's dashboard](docs/screenshots/dashboard.webp) |
+
+| Managing photos | Admin |
+| --- | --- |
+| ![Uploading, ordering and choosing the cover photo](docs/screenshots/images.webp) | ![The admin's list of live listings](docs/screenshots/admin.webp) |
+
+The listings are demo data, with illustrations in place of real photos. Map data ©
+[OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
 ## Tech stack
 
