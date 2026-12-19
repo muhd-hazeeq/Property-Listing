@@ -19,10 +19,20 @@ class ListingPolicy
         return true;
     }
 
-    // Live listings are public; a draft only to its owner.
+    // Live listings are public; a draft only to its owner. One that was
+    // taken down, or whose owner is suspended, also to admins.
     public function view(?User $user, Listing $listing): bool
     {
-        return $listing->isPublished() || $user?->id === $listing->user_id;
+        return $user?->id === $listing->user_id
+            || ($user && $this->moderate($user, $listing))
+            || $listing->isVisible();
+    }
+
+    // Taking a listing down or putting it back. Drafts are private, so
+    // admins can't even see them.
+    public function moderate(User $user, Listing $listing): bool
+    {
+        return $user->is_admin && ($listing->isPublished() || $listing->removed_at !== null);
     }
 
     public function create(User $user): bool
@@ -51,14 +61,14 @@ class ListingPolicy
      */
     public function enquire(User $user, Listing $listing): bool
     {
-        return $user->id !== $listing->user_id && $listing->isPublished() && ! $listing->trashed();
+        return $user->id !== $listing->user_id && $listing->isLive() && ! $listing->trashed();
     }
 
     // Saving to favourites: anyone logged in, except the owner, and only
     // live listings.
     public function favourite(User $user, Listing $listing): bool
     {
-        return $user->id !== $listing->user_id && $listing->isPublished();
+        return $user->id !== $listing->user_id && $listing->isLive();
     }
 
     public function forceDelete(User $user, Listing $listing): bool

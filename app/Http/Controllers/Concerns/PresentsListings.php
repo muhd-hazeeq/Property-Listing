@@ -21,6 +21,7 @@ trait PresentsListings
             'can' => [
                 'update' => $user?->can('update', $listing) ?? false,
                 'delete' => $user?->can('delete', $listing) ?? false,
+                'moderate' => $user?->can('moderate', $listing) ?? false,
                 'enquire' => $user?->can('enquire', $listing) ?? false,
                 'favourite' => $user?->can('favourite', $listing) ?? false,
             ],

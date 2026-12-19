@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
+// is_admin and suspended_at are deliberately not fillable, so no form can
+// set them.
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -27,6 +29,11 @@ class User extends Authenticatable
         static::deleting(function (User $user) {
             $user->listings()->withTrashed()->get()->each->forceDelete();
         });
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 
     public function listings(): HasMany
@@ -63,6 +70,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
+            'suspended_at' => 'datetime',
         ];
     }
 }

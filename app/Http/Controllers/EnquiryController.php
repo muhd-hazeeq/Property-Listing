@@ -27,6 +27,8 @@ class EnquiryController extends Controller
     public function store(Request $request, Listing $listing)
     {
         Gate::authorize('enquire', $listing);
+        // Also covers a suspended owner; see FavouriteController::store().
+        abort_unless($listing->isVisible(), 403);
 
         $validated = $request->validate(
             [

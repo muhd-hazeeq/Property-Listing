@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\LogOutSuspendedUsers;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // logged-in user and flash messages) with Vue.
         $middleware->web(append: [
             HandleInertiaRequests::class,
+            LogOutSuspendedUsers::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
     })

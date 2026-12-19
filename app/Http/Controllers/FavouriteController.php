@@ -20,9 +20,9 @@ class FavouriteController extends Controller
     {
         return inertia('Favourite/Index', [
             'listings' => $request->user()->favourites()
-                // A saved listing that its owner turned back into a draft
-                // is hidden until it is published again.
-                ->published()
+                // A saved listing that is now a draft, taken down, or from a
+                // suspended owner is hidden until it is back on the site.
+                ->visible()
                 ->with('images')
                 ->orderByPivot('created_at', 'desc')
                 ->orderByDesc('listings.id')
@@ -37,6 +37,9 @@ class FavouriteController extends Controller
     public function store(Request $request, Listing $listing)
     {
         Gate::authorize('favourite', $listing);
+        // Also covers a suspended owner, which the policy doesn't check (it
+        // runs for every card on a page, and this needs a query).
+        abort_unless($listing->isVisible(), 403);
 
         // "Without detaching": saving twice (a double click) is harmless,
         // and the unique index means there can never be two rows.

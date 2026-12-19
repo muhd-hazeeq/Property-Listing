@@ -37,6 +37,7 @@ class Listing extends Model
             'property_type' => PropertyType::class,
             'state' => MalaysianState::class,
             'published_at' => 'datetime',
+            'removed_at' => 'datetime',
             // Decimal columns arrive as strings; Leaflet wants numbers.
             'latitude' => 'float',
             'longitude' => 'float',
@@ -59,13 +60,39 @@ class Listing extends Model
         return $this->published_at !== null;
     }
 
+    // Published, and not taken down by an admin.
+    public function isLive(): bool
+    {
+        return $this->isPublished() && $this->removed_at === null;
+    }
+
     /**
-     * Only live listings, not drafts: what the public pages show.
+     * May the public see it? Asks the database about the owner rather than
+     * loading $this->owner, which would then be sent to the page with the
+     * listing, email address included.
+     */
+    public function isVisible(): bool
+    {
+        return $this->isLive()
+            && User::whereKey($this->user_id)->whereNotNull('suspended_at')->doesntExist();
+    }
+
+    /**
+     * Only live listings: not drafts, and not taken down by an admin.
      */
     #[Scope]
     protected function published(Builder $query): void
     {
-        $query->whereNotNull('listings.published_at');
+        $query->whereNotNull('listings.published_at')->whereNull('listings.removed_at');
+    }
+
+    /**
+     * What the public pages show: live, and the owner isn't suspended.
+     */
+    #[Scope]
+    protected function visible(Builder $query): void
+    {
+        $query->published()->whereDoesntHave('owner', fn (Builder $q) => $q->whereNotNull('suspended_at'));
     }
 
     /**
@@ -75,7 +102,7 @@ class Listing extends Model
     #[Scope]
     protected function matching(Builder $query, ListingType $type, array $filters): void
     {
-        $query->published()
+        $query->visible()
             ->where('listing_type', $type)
             ->filter($filters)
             ->search($filters['q'] ?? null);

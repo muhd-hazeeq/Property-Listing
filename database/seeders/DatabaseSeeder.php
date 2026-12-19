@@ -34,6 +34,12 @@ class DatabaseSeeder extends Seeder
             'email' => 'agent@example.com',
         ]);
 
+        // Moderates the others; has no listings of its own.
+        User::factory()->admin()->create([
+            'name' => 'ProperLy Admin',
+            'email' => 'admin@example.com',
+        ]);
+
         // Fixed numbers rather than random, so every demo account always
         // has both kinds and the dashboard shows both totals.
         foreach ([[$demo, 8, 4], [$other, 7, 5], [$agent, 13, 7]] as [$owner, $forSale, $forRent]) {

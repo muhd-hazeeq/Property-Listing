@@ -16,6 +16,10 @@ class ListingPublicationController extends Controller
     {
         Gate::authorize('update', $listing);
 
+        if ($listing->removed_at !== null) {
+            return $this->takenDown();
+        }
+
         if (! $listing->isPublished()) {
             $listing->forceFill(['published_at' => now()])->save();
         }
@@ -27,8 +31,17 @@ class ListingPublicationController extends Controller
     {
         Gate::authorize('update', $listing);
 
+        if ($listing->removed_at !== null) {
+            return $this->takenDown();
+        }
+
         $listing->forceFill(['published_at' => null])->save();
 
         return back()->with('success', 'Listing was unpublished. It is a draft again, only visible to you.');
+    }
+
+    private function takenDown()
+    {
+        return back()->with('error', 'This listing was taken down. Only an admin can put it back.');
     }
 }

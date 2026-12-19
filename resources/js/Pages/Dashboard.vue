@@ -77,6 +77,10 @@
                     <ListingAddress :listing="listing" short class="text-sm text-gray-500" />
                     <div class="text-xs text-gray-400">
                         <template v-if="showDeleted">Deleted {{ formatDate(listing.deleted_at) }}</template>
+                        <template v-else-if="listing.removed_at">
+                            <span class="rounded bg-red-100 px-1.5 py-0.5 font-semibold text-red-800 dark:bg-red-900/40 dark:text-red-300">Taken down</span>
+                            {{ listing.removal_reason }}
+                        </template>
                         <template v-else-if="!listing.published_at">
                             <span class="rounded bg-accent-100 px-1.5 py-0.5 font-semibold text-accent-800 dark:bg-accent-900/40 dark:text-accent-300">Draft</span>
                             only visible to you
@@ -98,7 +102,7 @@
                 </div>
                 <div v-else class="flex flex-wrap gap-4 text-sm">
                     <Link
-                        v-if="!listing.published_at"
+                        v-if="!listing.published_at && !listing.removed_at"
                         :href="route('listing.publish', listing.id)"
                         method="post"
                         as="button"
@@ -125,6 +129,9 @@
     </div>
     <Box v-else-if="showDeleted" class="text-center text-gray-500">
         No deleted listings.
+    </Box>
+    <Box v-else-if="tab === 'removed'" class="text-center text-gray-500">
+        None of your listings are taken down.
     </Box>
     <Box v-else-if="tab === 'drafts'" class="text-center text-gray-500">
         No drafts. Choose "Save as draft" when you create a listing to finish it later.
@@ -153,7 +160,7 @@
 
     const props = defineProps({
         stats: Object,
-        // 'live', 'drafts' or 'deleted'
+        // 'live', 'drafts', 'removed' or 'deleted'
         tab: String,
         showDeleted: Boolean,
         // A Laravel paginator of the current user's listings.
@@ -163,6 +170,10 @@
     const tabs = computed(() => [
         { key: 'live', label: 'Live', count: props.stats.live, href: route('dashboard') },
         { key: 'drafts', label: 'Drafts', count: props.stats.drafts, href: route('dashboard', { tab: 'drafts' }) },
+        // Only there when an admin has taken something down.
+        ...(props.stats.removed || props.tab === 'removed'
+            ? [{ key: 'removed', label: 'Taken down', count: props.stats.removed, href: route('dashboard', { tab: 'removed' }) }]
+            : []),
         { key: 'deleted', label: 'Deleted', count: props.stats.deleted, href: route('dashboard', { tab: 'deleted' }) },
     ])
 

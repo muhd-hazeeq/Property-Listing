@@ -5,18 +5,20 @@ namespace Tests\Unit;
 use App\Models\Listing;
 use App\Models\User;
 use App\Policies\ListingPolicy;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
  * A unit test: it checks ListingPolicy on its own, with plain model objects
- * that are never saved, so it makes no database queries or HTTP requests.
- * It boots Laravel (Tests\TestCase) only because setting a date on a model
- * asks the database layer for its date format. The feature tests check the
+ * that are never saved, and makes no HTTP requests. The (empty) database is
+ * there because viewing a listing checks whether its owner is suspended. The feature tests check the
  * same rules end to end.
  */
 class ListingPolicyTest extends TestCase
 {
+    use RefreshDatabase;
+
     private ListingPolicy $policy;
 
     protected function setUp(): void

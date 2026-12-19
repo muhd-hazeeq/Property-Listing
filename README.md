@@ -46,6 +46,9 @@ restore anything they delete.
 - **Saved searches:** save any set of Buy or Rent filters and get one email a day with new
   matches. Alerts can be paused. A scheduled command (`php artisan searches:notify`, 8 am
   Malaysian time) queues the emails; on a server, cron runs `php artisan schedule:run`.
+- **Admin area:** admins can search all live listings and users, take a listing down (the owner
+  is emailed the reason and can't republish it), and suspend a user, which logs them out
+  everywhere and hides their listings. `php artisan user:admin <email>` gives someone the role.
 - **My listings dashboard:** the owner's listings in Live, Drafts and Deleted tabs, with
   totals (count, total sale value, total monthly rent, drafts, listings without photos) and
   quick actions.
@@ -169,7 +172,7 @@ the same.
 
 ### Demo accounts
 
-`php artisan migrate --seed` creates three users with Malaysian demo listings (real towns with
+`php artisan migrate --seed` creates an admin and three users with Malaysian demo listings (real towns with
 matching postcodes and states, realistic sizes and prices), so you can see that
 each user can only change their own listings:
 
@@ -178,6 +181,7 @@ each user can only change their own listings:
 | `demo@example.com` | `password` |
 | `other@example.com` | `password` |
 | `agent@example.com` | `password` |
+| `admin@example.com` (admin) | `password` |
 
 These are for local development only. To start over with fresh demo data, run
 `php artisan migrate:fresh --seed`.
@@ -206,7 +210,7 @@ GitHub Actions runs on every push and pull request:
 - Deploy with PostgreSQL and S3-compatible storage for uploaded photos
 - Use a map tile provider for production traffic: OpenStreetMap's own tile servers are
   fine for a demo, but their usage policy asks heavier users to use a commercial provider
-- An admin area for moderating listings and users
+- Let visitors report a listing, and keep a log of admin actions
 - Upgrade to Tailwind CSS 4 and Inertia 3
 
 ## What I learned

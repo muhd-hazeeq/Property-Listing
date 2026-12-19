@@ -1,6 +1,10 @@
 <?php
 
 use App\Enums\ListingType;
+use App\Http\Controllers\Admin\ListingController as AdminListingController;
+use App\Http\Controllers\Admin\SuspensionController;
+use App\Http\Controllers\Admin\TakedownController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\FavouriteController;
@@ -120,6 +124,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Admin. can:admin checks the "admin" gate (AppServiceProvider): 403 for
+// everyone else. The controllers also check a policy for each action.
+Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::redirect('/', '/admin/listings')->name('index');
+    Route::get('/listings', [AdminListingController::class, 'index'])->name('listings.index');
+    Route::post('/listings/{listing}/takedown', [TakedownController::class, 'store'])->name('listings.takedown.store');
+    Route::delete('/listings/{listing}/takedown', [TakedownController::class, 'destroy'])->name('listings.takedown.destroy');
+    Route::get('/users', [UserController::class, 'index'])->name('users.index');
+    Route::post('/users/{user}/suspension', [SuspensionController::class, 'store'])->name('users.suspension.store');
+    Route::delete('/users/{user}/suspension', [SuspensionController::class, 'destroy'])->name('users.suspension.destroy');
 });
 
 require __DIR__.'/auth.php';

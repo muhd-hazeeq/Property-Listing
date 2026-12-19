@@ -27,7 +27,8 @@ class NotifySavedSearches extends Command
         $until = now()->startOfSecond();
         $emails = 0;
 
-        User::whereHas('savedSearches', fn ($query) => $query->where('notify', true))
+        User::whereNull('suspended_at')
+            ->whereHas('savedSearches', fn ($query) => $query->where('notify', true))
             ->chunkById(100, function ($users) use ($until, &$emails) {
                 foreach ($users as $user) {
                     $emails += $this->notifyUser($user, $until);

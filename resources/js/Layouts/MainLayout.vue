@@ -28,6 +28,7 @@
                             :aria-label="`${unreadEnquiries} unread`"
                         >{{ unreadEnquiries }}</span>
                     </Link>
+                    <Link v-if="user.is_admin" :href="route('admin.listings.index')" class="text-sm font-medium" :class="{ 'text-brand-600 dark:text-brand-300 underline decoration-accent-400 decoration-2 underline-offset-8': route().current('admin.*') }">Admin</Link>
                     <Link :href="route('profile.edit')" class="text-sm text-gray-500 dark:text-gray-400" title="Profile">{{ user.name }}</Link>
                     <Link :href="route('listing.create')" class="btn-primary">+ New Listing</Link>
                     <Link :href="route('logout')" method="post" as="button" class="text-sm text-gray-500 dark:text-gray-400">Log out</Link>

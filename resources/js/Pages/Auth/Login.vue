@@ -37,6 +37,11 @@ const submit = () => {
             {{ status }}
         </div>
 
+        <!-- e.g. the account was suspended -->
+        <div v-if="$page.props.flash?.error" class="mb-4 text-sm font-medium text-red-600 dark:text-red-400" role="alert">
+            {{ $page.props.flash.error }}
+        </div>
+
         <form @submit.prevent="submit">
             <div>
                 <InputLabel for="email" value="Email" />

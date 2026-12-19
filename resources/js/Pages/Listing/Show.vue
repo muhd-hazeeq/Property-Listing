@@ -1,8 +1,19 @@
 <template>
     <Head :title="listing.title" />
+    <div
+        v-if="listing.removed_at"
+        class="mb-4 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900 dark:border-red-800 dark:bg-red-900/30 dark:text-red-100"
+    >
+        <strong>This listing was taken down.</strong> It is not on the site. Reason: {{ listing.removal_reason }}
+    </div>
+    <Box v-if="listing.can.moderate" class="mb-4">
+        <template #header>Admin</template>
+        <ModerationControls :listing="listing" />
+    </Box>
+
     <!-- Owner only: a draft banner with Publish, or Unpublish for a live one. -->
     <div
-        v-if="listing.can.update && !listing.published_at"
+        v-if="listing.can.update && !listing.removed_at && !listing.published_at"
         class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-accent-300 bg-accent-50 p-4 text-sm text-accent-900 dark:border-accent-700 dark:bg-accent-900/30 dark:text-accent-100"
     >
         <div>
@@ -13,7 +24,7 @@
             Publish
         </Link>
     </div>
-    <div v-else-if="listing.can.update" class="mb-2 text-right text-sm">
+    <div v-else-if="listing.can.update && !listing.removed_at" class="mb-2 text-right text-sm">
         <Link :href="route('listing.unpublish', listing.id)" method="delete" as="button" preserve-scroll class="text-gray-500 dark:text-gray-400">
             Unpublish (back to draft)
         </Link>
@@ -105,6 +116,7 @@
     import ListingBadges from '@/Components/ListingBadges.vue'
     import ListingMap from '@/Components/ListingMap.vue'
     import ListingUtil from '@/Components/ListingUtil.vue'
+    import ModerationControls from '@/Components/ModerationControls.vue'
     import Price from '@/Components/Price.vue'
     import Box from '../../Components/UI/Box.vue'
     const props = defineProps({

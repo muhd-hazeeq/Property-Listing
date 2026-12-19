@@ -7,7 +7,8 @@ use Illuminate\Http\Request;
 
 /**
  * "My listings": the logged-in user's own listings plus a few totals, in
- * three tabs: live (the default), ?tab=drafts and ?tab=deleted.
+ * tabs: live (the default), ?tab=drafts, ?tab=deleted and ?tab=removed for
+ * listings an admin took down.
  *
  * Everything is queried through $request->user()->listings(), so another
  * user's listings can never appear here, whatever is in the URL.
@@ -20,13 +21,14 @@ class DashboardController extends Controller
 
         // ?deleted=1 is the older link to the Deleted tab; it still works.
         $tab = $request->boolean('deleted') ? 'deleted' : $request->query('tab');
-        $tab = in_array($tab, ['drafts', 'deleted'], true) ? $tab : 'live';
+        $tab = in_array($tab, ['drafts', 'deleted', 'removed'], true) ? $tab : 'live';
 
         // Soft-deleted rows are excluded from queries automatically;
         // onlyTrashed() asks for just those instead.
         $query = match ($tab) {
             'deleted' => (clone $listings)->onlyTrashed()->latest('deleted_at'),
-            'drafts' => (clone $listings)->whereNull('published_at')->latest(),
+            'drafts' => (clone $listings)->whereNull('published_at')->whereNull('removed_at')->latest(),
+            'removed' => (clone $listings)->whereNotNull('removed_at')->latest('removed_at'),
             'live' => (clone $listings)->published()->latest('published_at'),
         };
 
@@ -35,7 +37,8 @@ class DashboardController extends Controller
             'showDeleted' => $tab === 'deleted',
             'stats' => [
                 'listings' => (clone $listings)->count(),
-                'drafts' => (clone $listings)->whereNull('published_at')->count(),
+                'drafts' => (clone $listings)->whereNull('published_at')->whereNull('removed_at')->count(),
+                'removed' => (clone $listings)->whereNotNull('removed_at')->count(),
                 'live' => (clone $listings)->published()->count(),
                 'without_images' => (clone $listings)->doesntHave('images')->count(),
                 // Sale prices and monthly rents are kept apart: adding them
