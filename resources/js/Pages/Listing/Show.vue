@@ -39,9 +39,14 @@
         </div>
         <FavouriteButton :listing="listing" class="shrink-0 border border-gray-200 dark:border-gray-700" />
     </div>
-    <div class="flex flex-col-reverse md:grid md:grid-cols-12 gap-4">
-        <div class="md:col-span-7 flex flex-col gap-4">
-        <Box v-if="listing.images.length">
+    <!--
+        Two columns on wide screens. On phones the column divs disappear
+        ("contents"), so all the boxes share one column and the order-*
+        classes sort them: photos, price, description, location, contact.
+    -->
+    <div class="flex flex-col gap-4 md:grid md:grid-cols-12">
+        <div class="contents md:col-span-7 md:flex md:flex-col md:gap-4">
+        <Box v-if="listing.images.length" class="order-1">
             <a :href="current.src" target="_blank" rel="noopener" title="Open the full-size photo">
                 <img
                     :src="current.large_src"
@@ -67,20 +72,20 @@
                 Manage images
             </Link>
         </Box>
-        <Box v-else class="flex min-h-48 flex-col items-center justify-center gap-2">
+        <Box v-else class="order-1 flex min-h-48 flex-col items-center justify-center gap-2">
             <div class="w-full text-center font-medium text-gray-500">No images</div>
             <Link v-if="listing.can.update" :href="route('listing.image.create', listing.id)" class="text-sm text-brand-600 dark:text-brand-300">
                 Add images
             </Link>
         </Box>
-        <Box>
+        <Box class="order-3">
             <template #header>About this property</template>
             <p v-if="listing.description" class="whitespace-pre-line">{{ listing.description }}</p>
             <p v-else class="text-gray-400">No description yet.</p>
         </Box>
         </div>
-        <div class="md:col-span-5 flex flex-col gap-4">
-            <Box>
+        <div class="contents md:col-span-5 md:flex md:flex-col md:gap-4">
+            <Box class="order-2">
                 <template #header>
                     {{ listing.listing_type === 'rent' ? 'Monthly rent' : 'Asking price' }}
                 </template>
@@ -91,7 +96,7 @@
                 </div>
             </Box>
 
-            <Box v-if="listing.latitude !== null">
+            <Box v-if="listing.latitude !== null" class="order-4">
                 <template #header>Location</template>
                 <ListingMap :listings="[listing]" :popups="false" class="h-64" />
                 <a
@@ -103,7 +108,7 @@
                     Get directions &nearr;
                 </a>
             </Box>
-            <EnquiryBox :listing="listing" :enquiries="enquiries" />
+            <EnquiryBox :listing="listing" :enquiries="enquiries" class="order-5" />
         </div>
     </div>
 </template>

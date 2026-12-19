@@ -15,8 +15,8 @@
                     {{ section.label }}
                 </Link>
             </div>
-            <form class="flex gap-2" @submit.prevent="search">
-                <input v-model="q" type="search" maxlength="100" :placeholder="placeholder" :aria-label="placeholder" class="input w-64" />
+            <form class="flex w-full gap-2 sm:w-auto" @submit.prevent="search">
+                <input v-model="q" type="search" maxlength="100" :placeholder="placeholder" :aria-label="placeholder" class="input min-w-0 sm:w-64" />
                 <button type="submit" class="btn-primary">Search</button>
             </form>
         </div>

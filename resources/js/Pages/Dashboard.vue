@@ -11,7 +11,8 @@
             <template #header>Listings</template>
             <div class="text-2xl font-bold">{{ stats.listings }}</div>
         </Box>
-        <Box>
+        <!-- A long number, so on phones it gets the full width, on top. -->
+        <Box class="order-first col-span-2 lg:order-none lg:col-span-1">
             <template #header>For sale, total</template>
             <Price :price="stats.sale_value" class="text-2xl font-bold" />
         </Box>
