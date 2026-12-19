@@ -221,6 +221,11 @@ GitHub Actions runs on every push and pull request:
 
 ## Going live
 
+**For free, with Docker:** [docs/free-hosting.md](docs/free-hosting.md) explains it step by step,
+using Render, Neon, Cloudflare R2 and Resend. The [`Dockerfile`](Dockerfile) runs the website
+and the queue worker in one container.
+
+**On any other PHP host**, such as Laravel Cloud or your own server, Docker isn't needed.
 The settings are explained in [`.env.production.example`](.env.production.example). The server needs:
 
 - **PHP 8.4** with `gd`, `exif` and `pdo_pgsql`, and upload limits that fit ten 5 MB photos

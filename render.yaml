@@ -1,0 +1,71 @@
+# Tells Render how to run ProperLy on its free plan. See docs/free-hosting.md.
+services:
+  - type: web
+    name: properly
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    healthCheckPath: /up
+    # Only deploy when the tests on GitHub pass.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: APP_NAME
+        value: ProperLy
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: TRUSTED_PROXIES
+        value: "*"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: PHOTO_DISK
+        value: s3
+      - key: AWS_DEFAULT_REGION
+        value: auto
+      - key: MAIL_MAILER
+        value: resend
+      - key: MAIL_FROM_NAME
+        value: ProperLy
+      - key: DEMO_DATA
+        value: "true"
+      - key: DAILY_TASK_TOKEN
+        generateValue: true
+      # Render asks for these. Never write them in this file.
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: DB_URL
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_BUCKET
+        sync: false
+      - key: AWS_ENDPOINT
+        sync: false
+      - key: AWS_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_CONTACT_ADDRESS
+        sync: false
