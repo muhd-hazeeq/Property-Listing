@@ -109,7 +109,8 @@ class ListingPhotoOrderTest extends TestCase
         $image = ListingImage::find($id);
         GenerateImageVariants::dispatchSync($image);
         $image->refresh();
-        $files = [$image->path, $image->card_path, $image->large_path];
+        $files = [$image->path, $image->card_path, $image->large_path, $image->preview_path];
+        $this->assertNotContains(null, $files);
 
         $this->actingAs($this->owner)->delete(route('listing.image.destroy', [$this->listing, $image]));
 

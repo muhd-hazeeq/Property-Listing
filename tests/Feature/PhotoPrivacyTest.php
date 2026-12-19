@@ -73,7 +73,7 @@ class PhotoPrivacyTest extends TestCase
         $this->upload(UploadedFile::fake()->createWithContent('house.jpg', $photo))->assertSessionHasNoErrors();
 
         $files = Storage::disk('public')->allFiles();
-        $this->assertCount(3, $files); // the photo, the card and the large copy
+        $this->assertCount(4, $files); // the photo and its card, large and preview copies
         foreach ($files as $file) {
             $this->assertStringNotContainsStringIgnoringCase('Exif', Storage::disk('public')->get($file));
         }

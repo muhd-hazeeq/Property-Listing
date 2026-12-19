@@ -7,6 +7,7 @@ use App\Http\Controllers\Concerns\PresentsListings;
 use App\Http\Requests\ListingRequest;
 use App\Models\Listing;
 use App\Models\SavedSearch;
+use App\Support\LinkPreview;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -68,7 +69,7 @@ class ListingController extends Controller
                     ->withQueryString()
                     ->through(fn (Listing $listing) => $this->withPermissions($listing, $request)),
             ]
-        );
+        )->withViewData('preview', LinkPreview::forSearch($type));
     }
 
     /**
@@ -138,7 +139,9 @@ class ListingController extends Controller
                     default => null,
                 },
             ]
-        );
+        )
+            // For the HTML page around the app, not for Vue.
+            ->withViewData('preview', LinkPreview::forListing($listing));
     }
 
     /**

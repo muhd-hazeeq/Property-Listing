@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ListingImage extends Model
 {
-    protected $fillable = ['path', 'position', 'card_path', 'large_path'];
+    protected $fillable = ['path', 'position', 'card_path', 'large_path', 'preview_path'];
 
     // URLs sent to the frontend with every image:
     // src = the full-size photo, card_src = a small copy for listing cards
@@ -17,7 +17,7 @@ class ListingImage extends Model
     protected $appends = ['src', 'card_src', 'large_src'];
 
     // The storage paths are internal; the frontend only needs the URLs.
-    protected $hidden = ['path', 'card_path', 'large_path'];
+    protected $hidden = ['path', 'card_path', 'large_path', 'preview_path'];
 
     protected function casts(): array
     {
@@ -30,7 +30,7 @@ class ListingImage extends Model
         // too, so the disk doesn't fill up with orphaned uploads.
         static::deleted(function (ListingImage $image) {
             Storage::disk('public')->delete(array_filter([
-                $image->path, $image->card_path, $image->large_path,
+                $image->path, $image->card_path, $image->large_path, $image->preview_path,
             ]));
         });
     }
@@ -55,6 +55,13 @@ class ListingImage extends Model
     protected function largeSrc(): Attribute
     {
         return Attribute::get(fn () => $this->url($this->large_path ?? $this->path));
+    }
+
+    // For link previews (see LinkPreview). Not sent to Vue, and no fallback:
+    // the other copies are the wrong shape or format for chat apps.
+    public function previewUrl(): ?string
+    {
+        return $this->preview_path ? url($this->url($this->preview_path)) : null;
     }
 
     private function url(string $path): string

@@ -13,9 +13,11 @@ use Intervention\Image\ImageManager;
 use Throwable;
 
 /**
- * Makes two smaller WebP copies of an uploaded photo:
- * - card:  640x480, cropped to fill, for listing cards and thumbnails;
- * - large: at most 1600px on its longest side, for the listing page.
+ * Makes three smaller copies of an uploaded photo:
+ * - card:    640x480 WebP, cropped to fill, for listing cards and thumbnails;
+ * - large:   WebP, at most 1600px on its longest side, for the listing page;
+ * - preview: 1200x630 JPEG, cropped, for links shared in chat apps. That is
+ *   the usual size for them, and JPEG is the format they all accept.
  *
  * It runs on the queue, so the upload request returns straight away
  * instead of waiting for every photo to be resized. Until it finishes the
@@ -59,12 +61,21 @@ class GenerateImageVariants implements ShouldQueue
             ->scaleDown(1600, 1600)
             ->encodeUsingFormat(Format::WEBP, quality: 82);
 
+        $preview = $images->decodeBinary($original)
+            ->cover(1200, 630)
+            // JPEG has no transparency; without this a see-through PNG
+            // could turn black.
+            ->fillTransparentAreas('ffffff')
+            ->encodeUsingFormat(Format::JPEG, quality: 80);
+
         $disk->put("{$base}-card.webp", $card->toString());
         $disk->put("{$base}-large.webp", $large->toString());
+        $disk->put("{$base}-preview.jpg", $preview->toString());
 
         $this->image->update([
             'card_path' => "{$base}-card.webp",
             'large_path' => "{$base}-large.webp",
+            'preview_path' => "{$base}-preview.jpg",
         ]);
     }
 

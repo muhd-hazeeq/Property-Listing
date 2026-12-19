@@ -40,6 +40,8 @@ restore anything they delete.
   and the order.
 - **Drafts:** save a listing without publishing it. Drafts are only visible to their owner
   until they're published.
+- **Link previews:** a listing shared in WhatsApp, Facebook or similar shows its cover photo,
+  price and key facts.
 - **Sold / Rented:** owners mark a listing when it's gone. It leaves Buy, Rent and search alerts,
   but its page stays up, marked as sold, without the enquiry form. It can be put back.
 - **Enquiries:** logged-in visitors message a listing's owner, who gets an email (Reply-To
@@ -113,6 +115,8 @@ Some decisions worth pointing out:
 - **No hidden data in photos.** Phones store details such as GPS position inside photos.
   `App\Support\PhotoCleaner` writes a new file from the picture itself before anything is
   stored, so none of it is published.
+- **Link previews come from the server.** Chat apps don't run JavaScript, so the Open Graph
+  tags are rendered by Blade (`App\Support\LinkPreview`), not by Vue's `<Head>`.
 - **Files follow their records.** Eloquent model events delete image files when an image,
   a listing (permanently) or a whole account is deleted. Database cascades alone would leave
   orphaned files.
