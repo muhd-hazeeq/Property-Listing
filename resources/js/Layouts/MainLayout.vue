@@ -47,6 +47,7 @@
     <footer class="container mx-auto px-4 py-8 text-center text-sm text-gray-400">
         <AppLogo class="h-7" />
         <p class="mt-1">Property listings across Malaysia</p>
+        <Link :href="route('contact.create')" class="mt-1 inline-block underline underline-offset-4">Contact us</Link>
     </footer>
 </template>
 

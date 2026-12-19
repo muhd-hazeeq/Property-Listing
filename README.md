@@ -49,6 +49,8 @@ restore anything they delete.
 - **Admin area:** admins can search all live listings and users, take a listing down (the owner
   is emailed the reason and can't republish it), and suspend a user, which logs them out
   everywhere and hides their listings. `php artisan user:admin <email>` gives someone the role.
+- **Contact page:** open to everyone, including suspended users. Messages are emailed to
+  `MAIL_CONTACT_ADDRESS` and rate-limited.
 - **My listings dashboard:** the owner's listings in Live, Drafts and Deleted tabs, with
   totals (count, total sale value, total monthly rent, drafts, listings without photos) and
   quick actions.

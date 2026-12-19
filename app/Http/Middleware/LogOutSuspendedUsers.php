@@ -24,6 +24,6 @@ class LogOutSuspendedUsers
         $request->session()->regenerateToken();
 
         return redirect()->route('login')
-            ->with('error', 'Your account is suspended. Contact us if you think this is a mistake.');
+            ->with('error', 'Your account is suspended. If you think this is a mistake, let us know.');
     }
 }

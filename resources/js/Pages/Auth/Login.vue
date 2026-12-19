@@ -40,6 +40,7 @@ const submit = () => {
         <!-- e.g. the account was suspended -->
         <div v-if="$page.props.flash?.error" class="mb-4 text-sm font-medium text-red-600 dark:text-red-400" role="alert">
             {{ $page.props.flash.error }}
+            <Link :href="route('contact.create')" class="underline">Contact us</Link>
         </div>
 
         <form @submit.prevent="submit">

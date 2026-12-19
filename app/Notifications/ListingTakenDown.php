@@ -32,7 +32,7 @@ class ListingTakenDown extends Notification implements ShouldQueue
             ->greeting("Hi {$notifiable->name},")
             ->line('Your listing **'.MailText::plain($this->title).'** is no longer on the site. The reason:')
             ->line('> '.MailText::plain($this->reason))
-            ->line('You can still see and edit it under My listings. Contact us once it is fixed and we will look at it again.')
+            ->line('You can still see and edit it under My listings. Once it is fixed, [contact us]('.route('contact.create').') and we will look at it again.')
             ->action('My listings', route('dashboard', ['tab' => 'removed']));
     }
 }

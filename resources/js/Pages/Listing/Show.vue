@@ -5,6 +5,7 @@
         class="mb-4 rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-900 dark:border-red-800 dark:bg-red-900/30 dark:text-red-100"
     >
         <strong>This listing was taken down.</strong> It is not on the site. Reason: {{ listing.removal_reason }}
+        <Link v-if="listing.can.update" :href="route('contact.create')" class="underline">Contact us when it's fixed</Link>
     </div>
     <Box v-if="listing.can.moderate" class="mb-4">
         <template #header>Admin</template>
