@@ -3,7 +3,8 @@
 
     <div class="mb-6 flex items-center justify-between">
         <h1 class="text-2xl font-bold">My listings</h1>
-        <Link :href="route('listing.create')" class="btn-primary">+ New Listing</Link>
+        <!-- Wide screens already show this button in the header. -->
+        <Link :href="route('listing.create')" class="btn-primary lg:hidden">+ New Listing</Link>
     </div>
 
     <div class="mb-6 grid grid-cols-2 lg:grid-cols-5 gap-4">

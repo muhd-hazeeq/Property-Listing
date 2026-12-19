@@ -80,7 +80,8 @@
                         </Link>
                         <Link :href="route('profile.edit')" class="truncate py-3">Profile ({{ user.name }})</Link>
                         <Link :href="route('logout')" method="post" as="button" class="py-3 text-left text-gray-500 dark:text-gray-400">Log out</Link>
-                        <Link :href="route('listing.create')" class="btn-primary mt-2 text-center">+ New Listing</Link>
+                        <!-- My listings has its own button on small screens. -->
+                        <Link v-if="!route().current('dashboard')" :href="route('listing.create')" class="btn-primary mt-2 text-center">+ New Listing</Link>
                     </template>
                     <template v-else>
                         <Link :href="route('login')" class="py-3 font-medium">Log in</Link>
