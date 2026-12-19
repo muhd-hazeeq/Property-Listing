@@ -119,3 +119,33 @@ jobs:
 
       - name: Build assets
         run: npm run build
+
+  container:
+    name: Docker container
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: properly
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build
+        run: docker build --tag properly .
+
+      - name: Run it with the free host's limits
+        run: bash .github/scripts/test-container.sh
+        env:
+          DB_URL: postgresql://postgres:postgres@127.0.0.1:5432/properly

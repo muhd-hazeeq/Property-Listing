@@ -1,0 +1,21 @@
+# Left out of the container: secrets, local data, and what it builds itself.
+.env
+.env.*
+.git
+.github
+.claude
+node_modules
+vendor
+public/build
+public/hot
+public/storage
+storage/app/public/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+bootstrap/cache/*.php
+database/*.sqlite*
+tests
+docs
+*.md

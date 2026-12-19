@@ -9,6 +9,7 @@ use App\Models\Listing;
 use App\Models\ListingImage;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -29,6 +30,12 @@ class DemoSeeder extends Seeder
             return;
         }
 
+        // All or nothing: if the server stops halfway, the next run can start over.
+        DB::transaction(fn () => $this->createDemoData());
+    }
+
+    private function createDemoData(): void
+    {
         $demo = $this->owner('Aisyah Rahman', 'demo@example.com');
         $other = $this->owner('Daniel Tan', 'other@example.com');
         // A third owner so the public listings page has more to browse.
