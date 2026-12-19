@@ -28,13 +28,12 @@ class GenerateImageVariants implements ShouldQueue
     // Resizing a corrupt file will fail the same way every time.
     public int $tries = 2;
 
-    public function __construct(public ListingImage $image)
-    {
-        // Laravel stores only the model's id in the queue and reloads it
-        // when the job runs. If the photo was deleted in the meantime, the
-        // job is skipped instead of failing.
-        $this->deleteWhenMissingModels = true;
-    }
+    // Laravel stores only the model's id in the queue and reloads it when
+    // the job runs. If the photo was deleted in the meantime, the job is
+    // skipped instead of failing.
+    public bool $deleteWhenMissingModels = true;
+
+    public function __construct(public ListingImage $image) {}
 
     public function handle(): void
     {
