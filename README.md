@@ -147,7 +147,7 @@ tests/
 
 ### Requirements
 
-- PHP 8.4 or newer with the `pdo_sqlite`, `sqlite3`, `mbstring`, `fileinfo` and `gd` extensions
+- PHP 8.4 or newer with the `pdo_sqlite`, `sqlite3`, `mbstring`, `fileinfo`, `gd` and `exif` extensions
 - Composer 2
 - Node.js 22 and npm
 
@@ -196,7 +196,8 @@ each user can only change their own listings:
 | `agent@example.com` | `password` |
 | `admin@example.com` (admin) | `password` |
 
-These are for local development only. To start over with fresh demo data, run
+These are for local development only: on a live site the sample owners get random passwords
+and the admin isn't created. To start over with fresh demo data, run
 `php artisan migrate:fresh --seed`.
 
 ## Testing and code style
@@ -218,9 +219,34 @@ GitHub Actions runs on every push and pull request:
 - Pint in check mode
 - a production build of the frontend (`npm run build`)
 
+## Going live
+
+The settings are explained in [`.env.production.example`](.env.production.example). The server needs:
+
+- **PHP 8.4** with `gd`, `exif` and `pdo_pgsql`, and upload limits that fit ten 5 MB photos
+  (`upload_max_filesize=6M`, `post_max_size=55M`)
+- **PostgreSQL**, an **email service**, and **S3-compatible storage** for photos, unless the
+  server keeps its disk between deploys (then set `PHOTO_DISK=public` and run
+  `php artisan storage:link`)
+- a **queue worker** that always runs: `php artisan queue:work --tries=3 --max-time=3600`
+- **cron**, every minute: `php artisan schedule:run`
+
+For each deploy:
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan optimize
+php artisan queue:restart
+```
+
+Once, after the first deploy: register your own account and run
+`php artisan user:admin <your email>`. For sample listings, run
+`php artisan db:seed --class=DemoSeeder --force`.
+
 ## Possible improvements
 
-- Deploy with PostgreSQL and S3-compatible storage for uploaded photos
 - Use a map tile provider for production traffic: OpenStreetMap's own tile servers are
   fine for a demo, but their usage policy asks heavier users to use a commercial provider
 - Let visitors report a listing, and keep a log of admin actions
