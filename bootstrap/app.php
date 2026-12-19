@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\LogOutSuspendedUsers;
+use App\Http\Middleware\RemoveInvalidText;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // controller responses into page objects and share props (like the
         // logged-in user and flash messages) with Vue.
         $middleware->web(append: [
+            RemoveInvalidText::class,
             HandleInertiaRequests::class,
             LogOutSuspendedUsers::class,
             AddLinkHeadersForPreloadedAssets::class,

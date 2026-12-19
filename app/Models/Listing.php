@@ -138,8 +138,10 @@ class Listing extends Model
     #[Scope]
     protected function filter(Builder $query, array $filters): void
     {
-        $number = fn (string $key) => isset($filters[$key]) && is_numeric($filters[$key])
-            ? (int) $filters[$key]
+        // Kept within what the columns can hold: PostgreSQL gives an error when
+        // comparing with a number that is too big for the column.
+        $number = fn (string $key, int $max = 2_000_000_000) => isset($filters[$key]) && is_numeric($filters[$key])
+            ? (int) max(0, min($max, (float) $filters[$key]))
             : null;
 
         // tryFrom() returns null for unknown values, and when(null) skips the condition.
@@ -152,8 +154,8 @@ class Listing extends Model
             ->when($option('state', MalaysianState::class), fn ($q, $value) => $q->where('state', $value))
             ->when($number('price_from'), fn ($q, $value) => $q->where('price', '>=', $value))
             ->when($number('price_to'), fn ($q, $value) => $q->where('price', '<=', $value))
-            ->when($number('beds'), fn ($q, $value) => $q->where('beds', '>=', $value))
-            ->when($number('baths'), fn ($q, $value) => $q->where('baths', '>=', $value))
+            ->when($number('beds', 100), fn ($q, $value) => $q->where('beds', '>=', $value))
+            ->when($number('baths', 100), fn ($q, $value) => $q->where('baths', '>=', $value))
             ->when($number('area_from'), fn ($q, $value) => $q->where('area', '>=', $value))
             ->when($number('area_to'), fn ($q, $value) => $q->where('area', '<=', $value))
             ->when(

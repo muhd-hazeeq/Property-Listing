@@ -60,8 +60,8 @@ class SavedSearch extends Model
         }
 
         foreach (['price_from', 'price_to', 'beds', 'baths', 'area_from', 'area_to'] as $key) {
-            if (is_numeric($input[$key] ?? null) && (int) $input[$key] > 0) {
-                $clean[$key] = (int) $input[$key];
+            if (is_numeric($input[$key] ?? null) && (float) $input[$key] >= 1) {
+                $clean[$key] = (int) min(2_000_000_000, (float) $input[$key]);
             }
         }
 

@@ -7,6 +7,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -27,6 +28,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Vite::prefetch(concurrency: 3);
+
+        // Ids in URLs must be numbers (that fit a bigint): /listing/abc is "not
+        // found" straight away, instead of a database error on PostgreSQL.
+        foreach (['listing', 'image', 'enquiry', 'savedSearch', 'user'] as $id) {
+            Route::pattern($id, '[0-9]{1,18}');
+        }
 
         // The admin pages: used as the can:admin middleware in routes/web.php.
         Gate::define('admin', fn (User $user) => $user->is_admin);
