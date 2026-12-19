@@ -137,6 +137,9 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::inertia('/privacy', 'Privacy')->name('privacy');
+Route::inertia('/terms', 'Terms')->name('terms');
+
 Route::get('/contact', [ContactController::class, 'create'])->name('contact.create');
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:contact')

@@ -92,6 +92,12 @@ const submit = () => {
                 />
             </div>
 
+            <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">
+                By registering you agree to the
+                <Link :href="route('terms')" class="underline">terms of use</Link> and the
+                <Link :href="route('privacy')" class="underline">privacy policy</Link>.
+            </p>
+
             <div class="mt-4 flex items-center justify-end">
                 <Link
                     :href="route('login')"
