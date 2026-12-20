@@ -212,6 +212,9 @@ composer lint          # fix code style with Laravel Pint
 composer lint:check    # check code style without changing files
 ```
 
+To try the app by hand, follow the checklist for [your computer](docs/manual-test-local.md) or
+for [the live site](docs/manual-test-live.md).
+
 The test suite covers authentication, creating, viewing, updating and deleting listings,
 the ownership rules, image uploads and validation, search filters and pagination, the
 dashboard, soft deletes and the error pages. Tests use an in-memory SQLite database and a
