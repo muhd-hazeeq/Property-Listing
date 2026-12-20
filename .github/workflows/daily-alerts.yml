@@ -19,13 +19,28 @@ jobs:
     timeout-minutes: 15
 
     steps:
+      # While the site wakes up, the host answers with errors. Opening a page
+      # wakes it; wait until one loads, for up to 5 minutes.
+      - name: Wake the site
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          until curl --fail --silent --show-error --output /dev/null --max-time 60 "${SITE_URL%/}/up"; do
+            if [ "$SECONDS" -ge 300 ]; then
+              echo "::error::The site didn't wake up within 5 minutes. Look at the host's logs."
+              exit 1
+            fi
+            sleep 10
+          done
+          echo "Awake after $SECONDS seconds."
+
       - name: Start the alerts
         env:
           SITE_URL: ${{ vars.SITE_URL }}
           TOKEN: ${{ secrets.DAILY_TASK_TOKEN }}
-        # Waking up takes a minute or more, hence the patience.
+        # Retries passing problems only. A 404 means the token is wrong.
         run: |
           curl --fail --silent --show-error --request POST \
             --header "Authorization: Bearer $TOKEN" --header "Accept: application/json" \
-            --max-time 180 --retry 4 --retry-delay 20 --retry-all-errors \
+            --max-time 60 --retry 4 --retry-delay 15 --retry-connrefused \
             "${SITE_URL%/}/tasks/daily"
